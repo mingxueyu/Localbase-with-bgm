@@ -25,6 +25,43 @@ export interface BakabaseAbstractionsModelsDbBTaskDbModel {
   enableAfter?: string;
 }
 
+export interface BakabaseAbstractionsModelsDbBangumiCollectionDbModel {
+  /** @format int32 */
+  id: number;
+  /** @format int32 */
+  subjectId: number;
+  /** @format int32 */
+  subjectType: number;
+  /** @format int32 */
+  collectionType: number;
+  /** @format int32 */
+  rate?: number;
+  comment?: string;
+  tags?: string;
+  /** @format int32 */
+  epStatus?: number;
+  /** @format int32 */
+  volStatus?: number;
+  episodeStatusesJson?: string;
+  collectionUpdatedAt?: string;
+  name?: string;
+  nameCn?: string;
+  summary?: string;
+  /** @format int32 */
+  eps?: number;
+  airDate?: string;
+  /** @format int32 */
+  rank?: number;
+  coverUrl?: string;
+  nsfw: boolean;
+  /** @format int32 */
+  resourceId?: number;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt: string;
+}
+
 export interface BakabaseAbstractionsModelsDbDLsiteWorkDbModel {
   /** @format int32 */
   id: number;
@@ -132,10 +169,10 @@ export type BakabaseAbstractionsModelsDomainConstantsAppNotificationBehavior = 0
 export type BakabaseAbstractionsModelsDomainConstantsAppNotificationSeverity = 0 | 1 | 2 | 3;
 
 /**
- * [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai]
+ * [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai, 6: Bangumi]
  * @format int32
  */
-export type BakabaseAbstractionsModelsDomainConstantsDataOrigin = 1 | 2 | 3 | 4 | 5;
+export type BakabaseAbstractionsModelsDomainConstantsDataOrigin = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * [1: NotStarted, 2: Ready, 3: Failed]
@@ -282,10 +319,10 @@ export type BakabaseAbstractionsModelsDomainConstantsResourceCacheType = 1 | 2 |
 export type BakabaseAbstractionsModelsDomainConstantsResourceDataType = 1 | 2 | 3;
 
 /**
- * [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc]
+ * [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi]
  * @format int32
  */
-export type BakabaseAbstractionsModelsDomainConstantsResourceSource = 1 | 2 | 3 | 4 | 5;
+export type BakabaseAbstractionsModelsDomainConstantsResourceSource = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * [1: Active, 2: Absent, 3: Unavailable]
@@ -578,7 +615,7 @@ export interface BakabaseAbstractionsModelsDomainPathPropertyExtractor {
 }
 
 export interface BakabaseAbstractionsModelsDomainPlayableItem {
-  /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai] */
+  /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai, 6: Bangumi] */
   origin: BakabaseAbstractionsModelsDomainConstantsDataOrigin;
   key: string;
   displayName?: string;
@@ -723,7 +760,7 @@ export interface BakabaseAbstractionsModelsDomainResourceDataState {
   resourceId: number;
   /** [1: Cover, 2: PlayableItem, 3: Metadata] */
   dataType: BakabaseAbstractionsModelsDomainConstantsResourceDataType;
-  /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai] */
+  /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai, 6: Bangumi] */
   origin: BakabaseAbstractionsModelsDomainConstantsDataOrigin;
   /** [1: NotStarted, 2: Ready, 3: Failed] */
   status: BakabaseAbstractionsModelsDomainConstantsDataStatus;
@@ -793,7 +830,7 @@ export interface BakabaseAbstractionsModelsDomainResourceSourceLink {
   id: number;
   /** @format int32 */
   resourceId: number;
-  /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+  /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
   source: BakabaseAbstractionsModelsDomainConstantsResourceSource;
   sourceKey: string;
   /** @format date-time */
@@ -827,7 +864,7 @@ export interface BakabaseAbstractionsModelsDomainSourceMetadataFieldInfo {
 export interface BakabaseAbstractionsModelsDomainSourceMetadataMapping {
   /** @format int32 */
   id: number;
-  /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+  /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
   source: BakabaseAbstractionsModelsDomainConstantsResourceSource;
   metadataField: string;
   /** [1: Internal, 2: Reserved, 4: Custom, 7: All] */
@@ -1241,6 +1278,9 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomain
   /** @format date-time */
   tokenExpiresAt?: string;
   bgmUserId?: string;
+  /** @format int32 */
+  collectionSyncIntervalMinutes?: number;
+  syncSubjectTypes?: number[];
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomainBilibiliOptions {
@@ -1519,6 +1559,9 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputB
   /** @format date-time */
   tokenExpiresAt?: string;
   bgmUserId?: string;
+  /** @format int32 */
+  collectionSyncIntervalMinutes?: number;
+  syncSubjectTypes?: number[];
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputBilibiliOptionsPatchInputModel {
@@ -4326,7 +4369,7 @@ export interface BakabaseServiceControllersCookieCaptureResult {
 export interface BakabaseServiceControllersDiscoverySubscribeRequest {
   /** @format int32 */
   resourceId: number;
-  /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai] */
+  /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai, 6: Bangumi] */
   origin: BakabaseAbstractionsModelsDomainConstantsDataOrigin;
   /** [1: Cover, 2: PlayableItem, 3: Metadata] */
   dataType: BakabaseAbstractionsModelsDomainConstantsResourceDataType;
@@ -4364,6 +4407,11 @@ export interface BakabaseServiceControllersPathMarkSyncStatusResponse {
 export interface BakabaseServiceControllersPathMigrationRequest {
   oldPath: string;
   newPath: string;
+}
+
+export interface BakabaseServiceControllersPushEpisodesInput {
+  episodeIds: number[];
+  type: string;
 }
 
 export interface BakabaseServiceControllersResourceHealthScoreRowViewModel {
@@ -5697,6 +5745,13 @@ export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseAbstract
   code: number;
   message?: string;
   data?: BakabaseAbstractionsComponentsConfigurationTaskOptions;
+}
+
+export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseAbstractionsModelsDbBangumiCollectionDbModel {
+  /** @format int32 */
+  code: number;
+  message?: string;
+  data?: BakabaseAbstractionsModelsDbBangumiCollectionDbModel;
 }
 
 export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseAbstractionsModelsDbDLsiteWorkDbModel {
@@ -9661,6 +9716,106 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       
       return baseUrl + path;
     },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name CollectionSyncCreate
+     * @request POST:/bangumi/collection/sync
+     */
+    collectionSyncCreate: (
+      query?: {
+        /** @default false */
+        refetchMetadata?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<BootstrapModelsResponseModelsBaseResponse, any>({
+        path: `/bangumi/collection/sync`,
+        method: "POST",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for collectionSyncCreate
+     * @name collectionSyncCreateUrl
+     */
+    collectionSyncCreateUrl: (query?: {
+        /** @default false */
+        refetchMetadata?: boolean;
+      }) => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/collection/sync`;
+      
+      // Build query string
+      if (query) {
+        const queryString = Object.keys(query)
+          .filter(key => query[key] !== undefined && query[key] !== null)
+          .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(String(query[key]))}`)
+          .join("&");
+
+        return baseUrl + path + (queryString ? `?${queryString}` : "");
+      }
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name CollectionPushCreate
+     * @request POST:/bangumi/collection/push/{resourceId}
+     */
+    collectionPushCreate: (resourceId: number, params: RequestParams = {}) =>
+      this.request<BootstrapModelsResponseModelsBaseResponse, any>({
+        path: `/bangumi/collection/push/${resourceId}`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name CollectionPushEpisodesCreate
+     * @request POST:/bangumi/collection/push/{resourceId}/episodes
+     */
+    collectionPushEpisodesCreate: (
+      resourceId: number,
+      data: BakabaseServiceControllersPushEpisodesInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<BootstrapModelsResponseModelsBaseResponse, any>({
+        path: `/bangumi/collection/push/${resourceId}/episodes`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name CollectionDetail
+     * @request GET:/bangumi/collection/{subjectId}
+     */
+    collectionDetail: (subjectId: number, params: RequestParams = {}) =>
+      this.request<
+        BootstrapModelsResponseModelsSingletonResponse1BakabaseAbstractionsModelsDbBangumiCollectionDbModel,
+        any
+      >({
+        path: `/bangumi/collection/${subjectId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
   };
   bilibili = {
     /**
@@ -13105,7 +13260,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     playResourceItem: (
       resourceId: number,
       query?: {
-        /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai] */
+        /** [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai, 6: Bangumi] */
         origin?: BakabaseAbstractionsModelsDomainConstantsDataOrigin;
         key?: string;
       },
@@ -19770,7 +19925,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     startSyncBySource: (
       query?: {
-        /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+        /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
         source?: BakabaseAbstractionsModelsDomainConstantsResourceSource;
       },
       params: RequestParams = {},
@@ -19788,7 +19943,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @name startSyncBySourceUrl
      */
     startSyncBySourceUrl: (query?: {
-        /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+        /** [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
         source?: BakabaseAbstractionsModelsDomainConstantsResourceSource;
       }) => {
       const baseUrl = this.baseUrl || "";

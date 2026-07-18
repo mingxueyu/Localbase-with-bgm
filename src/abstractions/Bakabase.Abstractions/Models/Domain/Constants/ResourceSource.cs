@@ -7,4 +7,5 @@ public enum ResourceSource
     DLsite = 3,
     ExHentai = 4,
     Aigc = 5,
+    Bangumi = 6,
 }

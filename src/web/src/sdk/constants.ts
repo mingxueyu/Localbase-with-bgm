@@ -68,6 +68,7 @@ export const DataOrigin_FileSystem = 2;
 export const DataOrigin_Steam = 3;
 export const DataOrigin_DLsite = 4;
 export const DataOrigin_ExHentai = 5;
+export const DataOrigin_Bangumi = 6;
 
 // Bakabase.Abstractions.Models.Domain.Constants.DataStatus
 export const DataStatus_NotStarted = 1;
@@ -222,6 +223,7 @@ export const ResourceSource_Steam = 2;
 export const ResourceSource_DLsite = 3;
 export const ResourceSource_ExHentai = 4;
 export const ResourceSource_Aigc = 5;
+export const ResourceSource_Bangumi = 6;
 
 // Bakabase.Abstractions.Models.Domain.Constants.ResourceStatus
 export const ResourceStatus_Active = 1;
@@ -1304,6 +1306,19 @@ export const ThirdPartyRequestResultType_TimedOut = 2;
 export const ThirdPartyRequestResultType_Banned = 3;
 export const ThirdPartyRequestResultType_Canceled = 4;
 export const ThirdPartyRequestResultType_Failed = 1000;
+
+// Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiMetadataField
+export const BangumiMetadataField_CollectionType = 0;
+export const BangumiMetadataField_Rate = 1;
+export const BangumiMetadataField_EpStatus = 2;
+export const BangumiMetadataField_VolStatus = 3;
+export const BangumiMetadataField_Tags = 4;
+export const BangumiMetadataField_SubjectType = 5;
+export const BangumiMetadataField_SubjectId = 6;
+export const BangumiMetadataField_Eps = 7;
+export const BangumiMetadataField_AirDate = 8;
+export const BangumiMetadataField_Rank = 9;
+export const BangumiMetadataField_Summary = 10;
 
 // Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.EpisodeCollectionType
 export const EpisodeCollectionType_None = 0;

@@ -651,6 +651,12 @@ The version of lux is not limited.</value>
   <data name="BTask_Description_SyncExHentai" xml:space="preserve">
     <value>Synchronize galleries from ExHentai favorites</value>
   </data>
+  <data name="BTask_Name_SyncBangumi" xml:space="preserve">
+    <value>Sync Bangumi collections</value>
+  </data>
+  <data name="BTask_Description_SyncBangumi" xml:space="preserve">
+    <value>Synchronize collections from Bangumi</value>
+  </data>
   <data name="BTask_Name_SyncDLsite" xml:space="preserve">
     <value>Sync DLsite works</value>
   </data>

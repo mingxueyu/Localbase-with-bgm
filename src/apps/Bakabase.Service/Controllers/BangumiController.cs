@@ -1,27 +1,45 @@
+using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Bakabase.Abstractions.Components.Localization;
+using Bakabase.Abstractions.Components.Tasks;
 using Bakabase.Abstractions.Extensions;
+using Bakabase.Abstractions.Models.Db;
+using Bakabase.Abstractions.Services;
 using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi;
 using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api;
 using Bootstrap.Models.ResponseModels;
 using Bootstrap.Components.Miscellaneous.ResponseBuilders;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bakabase.Service.Controllers;
 
 /// <summary>
-/// Bangumi OAuth authentication and API integration endpoints.
+/// Bangumi OAuth authentication, API integration, and collection management endpoints.
 /// </summary>
 [Route("~/bangumi")]
 public class BangumiController : Controller
 {
     private readonly BangumiOAuthService _oauthService;
     private readonly BangumiApiClient _apiClient;
+    private readonly IBangumiCollectionService _collectionService;
+    private readonly BTaskManager _taskManager;
+    private readonly IBakabaseLocalizer _localizer;
 
-    public BangumiController(BangumiOAuthService oauthService, BangumiApiClient apiClient)
+    public BangumiController(
+        BangumiOAuthService oauthService,
+        BangumiApiClient apiClient,
+        IBangumiCollectionService collectionService,
+        BTaskManager taskManager,
+        IBakabaseLocalizer localizer)
     {
         _oauthService = oauthService;
         _apiClient = apiClient;
+        _collectionService = collectionService;
+        _taskManager = taskManager;
+        _localizer = localizer;
     }
 
     #region OAuth
@@ -145,6 +163,79 @@ public class BangumiController : Controller
     }
 
     #endregion
+
+    #region Collection
+
+    /// <summary>
+    /// Trigger a sync of Bangumi collections.
+    /// POST /bangumi/collection/sync?refetchMetadata=true
+    /// </summary>
+    [HttpPost("collection/sync")]
+    public async Task<BaseResponse> SyncCollections([FromQuery] bool refetchMetadata = false)
+    {
+        await _taskManager.Enqueue(
+            BTaskBuilder.Create("SyncBangumi")
+                .Named(() => _localizer.BTask_Name("SyncBangumi"))
+                .Describe(() => _localizer.BTask_Description("SyncBangumi"))
+                .ConflictsWith("SyncBangumi")
+                .Persistent()
+                .ReplaceIfExists()
+                .Run(async args =>
+                {
+                    await using var scope = args.RootServiceProvider.CreateAsyncScope();
+                    var svc = scope.ServiceProvider.GetRequiredService<IBangumiCollectionService>();
+                    await svc.SyncFromApi(
+                        async (percentage, count) =>
+                        {
+                            await args.UpdateTask(t =>
+                            {
+                                t.Percentage = percentage;
+                                t.Process = count.ToString();
+                            });
+                        },
+                        args.CancellationToken);
+
+                    var pathMarkSyncService = scope.ServiceProvider.GetRequiredService<IPathMarkSyncService>();
+                    await pathMarkSyncService.EnqueueSync(
+                        Bakabase.Abstractions.Models.Domain.Constants.ResourceSource.Bangumi);
+                }));
+        return BaseResponseBuilder.Ok;
+    }
+
+    /// <summary>
+    /// Push a local resource's rating/collection status to Bangumi.
+    /// POST /bangumi/collection/push/{resourceId}
+    /// </summary>
+    [HttpPost("collection/push/{resourceId:int}")]
+    public async Task<BaseResponse> PushCollection(int resourceId, CancellationToken ct)
+    {
+        await _collectionService.PushCollection(resourceId, ct);
+        return BaseResponseBuilder.Ok;
+    }
+
+    /// <summary>
+    /// Push episode watch progress to Bangumi.
+    /// POST /bangumi/collection/push/{resourceId}/episodes
+    /// </summary>
+    [HttpPost("collection/push/{resourceId:int}/episodes")]
+    public async Task<BaseResponse> PushEpisodeProgress(int resourceId, [FromBody] PushEpisodesInput model, CancellationToken ct)
+    {
+        await _collectionService.PushEpisodeProgress(resourceId, model.EpisodeIds, model.Type, ct);
+        return BaseResponseBuilder.Ok;
+    }
+
+    /// <summary>
+    /// Get cached Bangumi collection entry for a subject.
+    /// GET /bangumi/collection/{subjectId}
+    /// </summary>
+    [HttpGet("collection/{subjectId:int}")]
+    public async Task<SingletonResponse<BangumiCollectionDbModel?>> GetCollection(int subjectId, CancellationToken ct)
+    {
+        var entry = await _collectionService.GetBySubjectId(subjectId);
+        return new SingletonResponse<BangumiCollectionDbModel?>(entry);
+    }
+
+    #endregion
 }
 
 public class OAuthExchangeInput
@@ -156,4 +247,10 @@ public class OAuthExchangeInput
 public class OAuthTokenInput
 {
     public string AccessToken { get; set; } = string.Empty;
+}
+
+public class PushEpisodesInput
+{
+    public List<int> EpisodeIds { get; set; } = [];
+    public string Type { get; set; } = "watched";
 }

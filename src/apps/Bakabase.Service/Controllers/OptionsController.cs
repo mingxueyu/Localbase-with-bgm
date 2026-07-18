@@ -1088,6 +1088,36 @@ namespace Bakabase.Service.Controllers
                 {
                     options.Headers = model.Headers;
                 }
+
+                if (model.AccessToken != null)
+                {
+                    options.AccessToken = model.AccessToken;
+                }
+
+                if (model.RefreshToken != null)
+                {
+                    options.RefreshToken = model.RefreshToken;
+                }
+
+                if (model.TokenExpiresAt.HasValue)
+                {
+                    options.TokenExpiresAt = model.TokenExpiresAt.Value;
+                }
+
+                if (model.BgmUserId != null)
+                {
+                    options.BgmUserId = model.BgmUserId;
+                }
+
+                if (model.CollectionSyncIntervalMinutes.HasValue)
+                {
+                    options.CollectionSyncIntervalMinutes = model.CollectionSyncIntervalMinutes.Value;
+                }
+
+                if (model.SyncSubjectTypes != null)
+                {
+                    options.SyncSubjectTypes = model.SyncSubjectTypes;
+                }
             });
             return BaseResponseBuilder.Ok;
         }

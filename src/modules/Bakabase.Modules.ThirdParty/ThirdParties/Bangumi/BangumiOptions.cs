@@ -51,5 +51,16 @@ namespace Bakabase.Modules.ThirdParty.ThirdParties.Bangumi
         /// The authenticated Bangumi user's numeric ID.
         /// </summary>
         public string? BgmUserId { get; set; }
+
+        /// <summary>
+        /// Interval in minutes for auto-syncing Bangumi collections. 0 or null = disabled.
+        /// </summary>
+        public int? CollectionSyncIntervalMinutes { get; set; }
+
+        /// <summary>
+        /// Subject types to sync (API numbers: 1=Book, 2=Anime, 3=Music, 4=Game, 6=Real).
+        /// null or empty = sync all types.
+        /// </summary>
+        public List<int>? SyncSubjectTypes { get; set; }
     }
 }

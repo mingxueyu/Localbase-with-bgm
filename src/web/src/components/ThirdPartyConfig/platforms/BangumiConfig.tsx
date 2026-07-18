@@ -8,16 +8,20 @@ import AccountsPanel, { type AccountField } from "../base/AccountsPanel";
 import ConfigurableThirdPartyPanel, {
   type ConfigFieldTab,
 } from "../base/ConfigurableThirdPartyPanel";
+import MetadataMappingPanel from "../base/MetadataMappingPanel";
+import AutoSyncPanel from "../base/AutoSyncPanel";
 import ThirdPartyConfigModal from "../base/ThirdPartyConfigModal";
 
 import { toast } from "@/components/bakaui";
-import { CookieValidatorTarget } from "@/sdk/constants";
+import { CookieValidatorTarget, ResourceSource } from "@/sdk/constants";
 import { useBangumiOptionsStore } from "@/stores/options";
 
 export enum BangumiConfigField {
   Accounts = "accounts",
   DataFetch = "dataFetch",
   OAuth = "oauth",
+  MetadataSync = "metadataSync",
+  AutoSync = "autoSync",
 }
 
 export interface BangumiConfigPanelProps {
@@ -352,6 +356,41 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
             </div>
             <Button color="primary" size="sm" onPress={saveHttp}>
               {t<string>("thirdPartyConfig.action.save")}
+            </Button>
+          </div>
+        ),
+      },
+      {
+        field: BangumiConfigField.MetadataSync,
+        key: "metadata",
+        title: t("resourceSource.config.tab.metadataSync"),
+        content: <MetadataMappingPanel source={ResourceSource.Bangumi} />,
+      },
+      {
+        field: BangumiConfigField.AutoSync,
+        key: "autoSync",
+        title: t("thirdPartyConfig.autoSync.tabTitle"),
+        content: (
+          <div className="space-y-4">
+            <AutoSyncPanel
+              autoSyncIntervalMinutes={(bangumiOptions as any)?.collectionSyncIntervalMinutes}
+              onSave={(v) => patch({ collectionSyncIntervalMinutes: v ?? 0 } as any)}
+            />
+            <Button
+              color="primary"
+              size="sm"
+              onPress={async () => {
+                try {
+                  const rsp = await fetch("/bangumi/collection/sync", { method: "POST" });
+                  if (rsp.ok) {
+                    toast.success(t("thirdPartyConfig.success.saved"));
+                  }
+                } catch {
+                  // ignore
+                }
+              }}
+            >
+              Sync Now
             </Button>
           </div>
         ),

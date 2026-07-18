@@ -108,6 +108,7 @@ public class ResourceDataTask : AbstractPredefinedBTaskBuilder
                         ResourceSource.Steam => DataOrigin.Steam,
                         ResourceSource.DLsite => DataOrigin.DLsite,
                         ResourceSource.ExHentai => DataOrigin.ExHentai,
+                        ResourceSource.Bangumi => DataOrigin.Bangumi,
                         _ => (DataOrigin?)null
                     };
 

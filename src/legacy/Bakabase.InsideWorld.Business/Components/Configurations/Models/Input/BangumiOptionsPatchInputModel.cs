@@ -29,4 +29,12 @@ public class BangumiOptionsPatchInputModel
     /// The authenticated Bangumi user's numeric ID.
     /// </summary>
     public string? BgmUserId { get; set; }
+    /// <summary>
+    /// Interval in minutes for auto-syncing Bangumi collections. 0 = disabled.
+    /// </summary>
+    public int? CollectionSyncIntervalMinutes { get; set; }
+    /// <summary>
+    /// Subject types to sync (API numbers). null = don't change, empty = all types.
+    /// </summary>
+    public List<int>? SyncSubjectTypes { get; set; }
 }

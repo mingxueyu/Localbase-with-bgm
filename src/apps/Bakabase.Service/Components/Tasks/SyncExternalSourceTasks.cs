@@ -6,6 +6,8 @@ using Bakabase.Abstractions.Models.Domain.Constants;
 using Bakabase.Abstractions.Services;
 using Bakabase.Abstractions.Models.Domain.Options;
 using Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain;
+using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi;
+using Bootstrap.Components.Configuration;
 using Bootstrap.Components.Configuration.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -140,5 +142,51 @@ public class SyncExHentaiTask : AbstractPredefinedBTaskBuilder
 
         var pathMarkSyncService = scope.ServiceProvider.GetRequiredService<IPathMarkSyncService>();
         await pathMarkSyncService.EnqueueSync(ResourceSource.ExHentai);
+    }
+}
+
+public class SyncBangumiTask : AbstractPredefinedBTaskBuilder
+{
+    public SyncBangumiTask(IServiceProvider serviceProvider, IBakabaseLocalizer localizer)
+        : base(serviceProvider, localizer)
+    {
+    }
+
+    public override string Id => "SyncBangumi";
+
+    public override bool IsEnabled()
+    {
+        var oauthService = ServiceProvider.GetRequiredService<BangumiOAuthService>();
+        var options = ServiceProvider.GetRequiredService<AspNetCoreOptionsManager<Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiOptions>>();
+        return oauthService.GetStatus().IsAuthenticated
+               && options.Value.CollectionSyncIntervalMinutes is > 0;
+    }
+
+    public override TimeSpan? GetInterval()
+    {
+        var options = ServiceProvider.GetRequiredService<AspNetCoreOptionsManager<Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiOptions>>();
+        var minutes = options.Value.CollectionSyncIntervalMinutes;
+        return minutes is > 0 ? TimeSpan.FromMinutes(minutes.Value) : null;
+    }
+
+    public override Type[] WatchedOptionsTypes => [typeof(Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiOptions)];
+
+    public override async Task RunAsync(BTaskArgs args)
+    {
+        await using var scope = CreateScope();
+        var svc = scope.ServiceProvider.GetRequiredService<IBangumiCollectionService>();
+        await svc.SyncFromApi(
+            async (percentage, count) =>
+            {
+                await args.UpdateTask(t =>
+                {
+                    t.Percentage = percentage;
+                    t.Process = count.ToString();
+                });
+            },
+            args.CancellationToken);
+
+        var pathMarkSyncService = scope.ServiceProvider.GetRequiredService<IPathMarkSyncService>();
+        await pathMarkSyncService.EnqueueSync(ResourceSource.Bangumi);
     }
 }

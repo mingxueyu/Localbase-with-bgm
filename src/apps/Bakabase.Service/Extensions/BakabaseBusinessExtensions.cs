@@ -180,6 +180,9 @@ namespace Bakabase.Service.Extensions
             services.AddScoped<FullMemoryCacheResourceService<BakabaseDbContext, ExHentaiGalleryDbModel, int>>();
             services.AddScoped<IExHentaiGalleryService, ExHentaiGalleryService>();
 
+            services.AddScoped<FullMemoryCacheResourceService<BakabaseDbContext, BangumiCollectionDbModel, int>>();
+            services.AddScoped<IBangumiCollectionService, BangumiCollectionService>();
+
             services.AddScoped<FullMemoryCacheResourceService<BakabaseDbContext, SourceMetadataMappingDbModel, int>>();
             services.AddScoped<ISourceMetadataSyncService, SourceMetadataSyncService<BakabaseDbContext>>();
 

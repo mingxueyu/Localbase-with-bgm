@@ -78,6 +78,7 @@
   "enum.resourceSource.steam": "Steam",
   "enum.resourceSource.dlsite": "DLsite",
   "enum.resourceSource.exHentai": "ExHentai",
+  "enum.resourceSource.bangumi": "Bangumi",
 
   "enum.resourceStatus.active": "Active",
   "enum.resourceStatus.absent": "Absent",

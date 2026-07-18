@@ -31,4 +31,9 @@ public enum DataOrigin
     /// Data from ExHentai (cover images, gallery links).
     /// </summary>
     ExHentai = 5,
+
+    /// <summary>
+    /// Data from Bangumi (cover images, metadata).
+    /// </summary>
+    Bangumi = 6,
 }

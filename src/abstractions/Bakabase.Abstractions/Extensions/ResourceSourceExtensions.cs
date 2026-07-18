@@ -9,6 +9,7 @@ public static class ResourceSourceExtensions
         ResourceSource.Steam => PropertyValueScope.Steam,
         ResourceSource.DLsite => PropertyValueScope.DLsite,
         ResourceSource.ExHentai => PropertyValueScope.ExHentai,
+        ResourceSource.Bangumi => PropertyValueScope.Synchronization,
         _ => PropertyValueScope.Synchronization
     };
 
@@ -17,6 +18,7 @@ public static class ResourceSourceExtensions
         ResourceSource.Steam => DataOrigin.Steam,
         ResourceSource.DLsite => DataOrigin.DLsite,
         ResourceSource.ExHentai => DataOrigin.ExHentai,
+        ResourceSource.Bangumi => DataOrigin.Bangumi,
         _ => null
     };
 }

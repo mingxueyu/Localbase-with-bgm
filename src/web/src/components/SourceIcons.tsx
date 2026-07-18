@@ -36,3 +36,7 @@ export const CienIcon: React.FC<{ className?: string }> = ({ className }) => (
 export const PatreonIcon: React.FC<{ className?: string }> = ({ className }) => (
   <img alt="Patreon" className={`h-[1em] ${className ?? ""}`} src={patreonLogo} />
 );
+
+export const BangumiIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <span className={`text-[0.85em] font-bold leading-none ${className ?? ""}`}>BGM</span>
+);

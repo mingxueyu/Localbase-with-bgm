@@ -92,6 +92,7 @@ namespace Bakabase.InsideWorld.Business
         public DbSet<SteamAppDbModel> SteamApps { get; set; }
         public DbSet<DLsiteWorkDbModel> DLsiteWorks { get; set; }
         public DbSet<ExHentaiGalleryDbModel> ExHentaiGalleries { get; set; }
+        public DbSet<BangumiCollectionDbModel> BangumiCollections { get; set; }
 
         // DataCard module tables
         public DbSet<DataCardTypeDbModel> DataCardTypes { get; set; }
@@ -342,6 +343,12 @@ namespace Bakabase.InsideWorld.Business
             modelBuilder.Entity<SteamAppDbModel>(t =>
             {
                 t.HasIndex(x => x.AppId).IsUnique();
+                t.HasIndex(x => x.ResourceId);
+            });
+
+            modelBuilder.Entity<BangumiCollectionDbModel>(t =>
+            {
+                t.HasIndex(x => x.SubjectId).IsUnique();
                 t.HasIndex(x => x.ResourceId);
             });
 

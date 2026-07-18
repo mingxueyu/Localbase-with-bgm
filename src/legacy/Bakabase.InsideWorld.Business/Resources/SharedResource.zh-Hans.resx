@@ -651,6 +651,12 @@
   <data name="BTask_Description_SyncExHentai" xml:space="preserve">
     <value>从 ExHentai 收藏夹同步画廊数据</value>
   </data>
+  <data name="BTask_Name_SyncBangumi" xml:space="preserve">
+    <value>同步 Bangumi 收藏</value>
+  </data>
+  <data name="BTask_Description_SyncBangumi" xml:space="preserve">
+    <value>从 Bangumi 同步收藏数据</value>
+  </data>
   <data name="BTask_Name_SyncDLsite" xml:space="preserve">
     <value>同步 DLsite 作品</value>
   </data>
