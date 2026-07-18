@@ -1,0 +1,327 @@
+"use client";
+
+"use strict";
+
+import type { SearchFilter } from "../../models";
+
+import { useEffect, useState } from "react";
+import { useUpdateEffect } from "react-use";
+import { MdOutlineFilterAltOff } from "react-icons/md";
+
+import { useFilterConfig } from "../../context/FilterContext";
+import { getSimpleFilterOperation } from "../../utils/simpleFilterOperations";
+
+import PropertyField from "./PropertyField";
+import OperationSelector from "./OperationSelector";
+import DeleteButton from "./DeleteButton";
+import DisableButton from "./DisableButton";
+import { isCompactValueType, isInlineValueType } from "./utils";
+
+import { FilterDisplayMode, PropertyType, SearchOperation } from "@/sdk/constants";
+import { buildLogger } from "@/components/utils";
+
+export type FilterLayout = "horizontal" | "vertical";
+
+interface IProps {
+  filter: SearchFilter;
+  onRemove?: () => any;
+  onChange?: (filter: SearchFilter) => any;
+  isReadonly?: boolean;
+  isNew?: boolean;
+  removeBackground?: boolean;
+  /** Auto trigger property selector on mount (for newly added filters) */
+  autoTriggerPropertySelector?: boolean;
+  /** Called when user cancels property selection for a new filter */
+  onCancelNewFilter?: () => void;
+  /** Display mode: Simple hides operation selector and uses inline value editing */
+  filterDisplayMode?: FilterDisplayMode;
+  /** Layout: horizontal (default) keeps all in one row, vertical puts value on new line */
+  layout?: FilterLayout;
+  /** Hide the built-in disable/delete buttons (when host renders its own) */
+  hideInternalActions?: boolean;
+}
+
+const log = buildLogger("Filter");
+
+const Filter = ({
+  filter: propsFilter,
+  onRemove,
+  onChange,
+  isReadonly,
+  isNew,
+  removeBackground,
+  autoTriggerPropertySelector,
+  onCancelNewFilter,
+  filterDisplayMode,
+  layout = "horizontal",
+  hideInternalActions,
+}: IProps) => {
+  const config = useFilterConfig();
+  const [filter, setFilter] = useState<SearchFilter>(propsFilter);
+
+  // In Simple mode, use inline editing and hide operation selector
+  const isSimpleMode = filterDisplayMode === FilterDisplayMode.Simple;
+  const isVertical = layout === "vertical";
+
+  // One-shot: open property selector for filters added by the user.
+  // Other lazy-fill behaviors live in their own keyed effects below so they
+  // re-run whenever propsFilter is replaced (e.g., the parent reloaded data
+  // from the server and reset us to a bare filter without property/valueProperty).
+  useEffect(() => {
+    if ((isNew || autoTriggerPropertySelector) && !filter.propertyId) {
+      openPropertySelector();
+    }
+  }, []);
+
+  // Lazily fill in property + valueProperty when missing. Re-fires whenever
+  // the identifying tuple changes — important when propsFilter gets replaced
+  // by a fresh fetch, because useUpdateEffect below resets local state and
+  // wipes the previously-fetched property/valueProperty.
+  useEffect(() => {
+    if (!filter.propertyPool || !filter.propertyId || !filter.operation) return;
+    if (filter.property && filter.valueProperty) return;
+    config.api.getValueProperty(filter).then((p) => {
+      if (!p) return;
+      setFilter((prev) => ({
+        ...prev,
+        property: prev.property ?? p,
+        valueProperty: p,
+      }));
+    });
+  }, [
+    filter.propertyPool,
+    filter.propertyId,
+    filter.operation,
+    filter.property,
+    filter.valueProperty,
+  ]);
+
+  // Auto-fetch availableOperations once the property type is known.
+  // The mount-time effect above can run before getValueProperty resolves
+  // (for filters restored from storage with no pre-populated property),
+  // leaving availableOperations empty and the operation selector stuck
+  // showing "Can not operate on this property". Watching property.type
+  // closes that gap.
+  useEffect(() => {
+    const type = filter.property?.type;
+
+    if (!type) return;
+    if (filter.availableOperations?.length) return;
+    config.api.getAvailableOperationsByPropertyType(type).then((ops) => {
+      if (ops?.length) {
+        setFilter((prev) => ({
+          ...prev,
+          availableOperations: ops,
+        }));
+      }
+    });
+  }, [filter.property?.type, filter.availableOperations?.length]);
+
+  useUpdateEffect(() => {
+    setFilter(propsFilter);
+  }, [propsFilter]);
+
+  const changeFilter = (newFilter: SearchFilter) => {
+    setFilter(newFilter);
+    onChange?.(newFilter);
+    if (newFilter.propertyPool && newFilter.propertyId && newFilter.operation) {
+      config.api.saveRecentFilter(newFilter);
+    }
+  };
+
+  log(propsFilter, filter);
+
+  const openPropertySelector = () => {
+    config.renderers.openPropertySelector(
+      filter.propertyId == undefined
+        ? undefined
+        : {
+            id: filter.propertyId,
+            pool: filter.propertyPool!,
+          },
+      (property, availableOperations) => {
+        handlePropertySelect(property, availableOperations);
+      },
+      onCancelNewFilter,
+    );
+  };
+
+  const handlePropertySelect = (property: any, availableOperations: SearchOperation[]) => {
+    // In Simple mode, use the predefined operation based on property type
+    const operation =
+      isSimpleMode && property.type
+        ? getSimpleFilterOperation(property.type)
+        : availableOperations[0];
+
+    const nf: SearchFilter = {
+      ...filter,
+      propertyId: property.id,
+      propertyPool: property.pool,
+      dbValue: undefined,
+      bizValue: undefined,
+      property,
+      availableOperations,
+      operation,
+    };
+
+    refreshValue(nf);
+  };
+
+  const refreshValue = (filter: SearchFilter) => {
+    if (!filter.propertyPool || !filter.propertyId || !filter.operation) {
+      filter.valueProperty = undefined;
+      filter.dbValue = undefined;
+      filter.bizValue = undefined;
+      changeFilter({
+        ...filter,
+      });
+    } else {
+      // Clear value for operations that don't need it (IsNull, IsNotNull)
+      if (
+        filter.operation === SearchOperation.IsNull ||
+        filter.operation === SearchOperation.IsNotNull
+      ) {
+        filter.dbValue = undefined;
+        filter.bizValue = undefined;
+      }
+      config.api.getValueProperty(filter).then((p) => {
+        filter.valueProperty = p;
+        changeFilter({
+          ...filter,
+        });
+      });
+    }
+  };
+
+  const renderValue = () => {
+    if (!filter.valueProperty) {
+      return null;
+    }
+
+    if (
+      filter.operation == SearchOperation.IsNull ||
+      filter.operation == SearchOperation.IsNotNull
+    ) {
+      return null;
+    }
+
+    // In Simple mode, always show editing UI (isEditing: true)
+    // For inline editing renderers (Choice, Tags, Multilevel), they automatically show options when !isReadonly
+    // For text/number inputs, isEditing makes them always show the input field
+
+    const valueElement = config.renderers.renderValueInput(
+      filter.valueProperty,
+      filter.dbValue,
+      filter.bizValue,
+      (dbValue, bizValue) => {
+        changeFilter({
+          ...filter,
+          dbValue: dbValue,
+          bizValue: bizValue,
+        });
+      },
+      {
+        size: "sm",
+        variant: "light",
+        isReadonly,
+        operation: filter.operation,
+        // In Simple mode, always show editing UI (isEditing: true)
+        // In Advanced mode, don't pass isEditing (keep undefined) to allow click-to-edit
+        isEditing: isSimpleMode && !isReadonly ? true : undefined,
+      },
+    );
+
+    // For compact value types in Simple mode (editing mode), constrain the input width
+    // In display mode (Advanced mode without isEditing), no width constraint needed
+    if (isSimpleMode && isCompactValueType(filter.property?.type)) {
+      const propertyType = filter.property?.type;
+      // Date/DateTime/Time need more width than Number/Rating/Percentage/Boolean
+      const isDateTimeType =
+        propertyType === PropertyType.Date ||
+        propertyType === PropertyType.DateTime ||
+        propertyType === PropertyType.Time;
+      const widthClass = isDateTimeType ? "w-auto" : "w-16";
+
+      return <div className={widthClass}>{valueElement}</div>;
+    }
+
+    return valueElement;
+  };
+
+  log("rendering filter", filter);
+
+  const toggleDisabled = () => {
+    changeFilter({
+      ...filter,
+      disabled: !filter.disabled,
+    });
+  };
+
+  // In Simple mode, compact value types (Number, Rating, Percentage, Boolean) use single row
+  const isCompact = isSimpleMode && isCompactValueType(filter.property?.type);
+  const useVerticalLayout = isVertical && !isCompact;
+  // Don't use full width for inline value types (Tags, Multilevel, Choice) - they have inline selectors
+  const useFullWidth = useVerticalLayout && !isInlineValueType(filter.property?.type);
+
+  return (
+    <div
+      className={`flex ${useVerticalLayout ? "flex-col" : ""} ${useFullWidth ? "w-full" : ""} rounded p-1 ${useVerticalLayout ? "gap-1" : "items-center"} relative`}
+      style={removeBackground ? undefined : { backgroundColor: "var(--bakaui-overlap-background)" }}
+    >
+      {/* Disabled overlay */}
+      {filter.disabled && (
+        <div
+          className="absolute top-0 left-0 w-full h-full flex items-center justify-center z-10 rounded pointer-events-none"
+          style={{ backgroundColor: "var(--bakaui-overlap-background)" }}
+        >
+          <MdOutlineFilterAltOff className="text-lg text-warning" />
+        </div>
+      )}
+
+      {/* Action buttons - top right corner */}
+      {!isReadonly && !hideInternalActions && (
+        <div className="absolute top-1 right-1 flex items-center z-20">
+          <DisableButton disabled={filter.disabled} onToggle={toggleDisabled} />
+          <DeleteButton onDelete={onRemove} />
+        </div>
+      )}
+
+      {/* First row: Property + Operation */}
+      <div
+        className={`flex items-center gap-1 ${useFullWidth ? "w-full" : ""} ${filter.disabled ? "opacity-40" : ""}`}
+      >
+        {/* Property field */}
+        <PropertyField
+          isReadonly={isReadonly || isSimpleMode}
+          property={filter.property}
+          onCancel={onCancelNewFilter}
+          onSelect={handlePropertySelect}
+        />
+
+        {/* Operation selector */}
+        <OperationSelector
+          availableOperations={filter.availableOperations}
+          hasProperty={filter.propertyId !== undefined}
+          isReadonly={isReadonly}
+          operation={filter.operation}
+          propertyType={filter.property?.type}
+          onSelect={(op) => refreshValue({ ...filter, operation: op })}
+        />
+
+        {/* Value in same row for horizontal layout or compact types */}
+        {!useVerticalLayout && <div className="pr-2">{renderValue()}</div>}
+      </div>
+
+      {/* Second row: Value (only in vertical layout for non-compact types) */}
+      {useVerticalLayout && (
+        <div className={`${useFullWidth ? "w-full" : ""} ${filter.disabled ? "opacity-40" : ""}`}>
+          {renderValue()}
+        </div>
+      )}
+    </div>
+  );
+};
+
+Filter.displayName = "Filter";
+
+export default Filter;

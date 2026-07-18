@@ -1,0 +1,5 @@
+﻿dotnet ef migrations add Init --verbose --project legacy/Bakabase.InsideWorld.Business --startup-project apps/Bakabase.Service --context BakabaseDbContext
+
+Add-Migration Init -v -p legacy/Bakabase.InsideWorld.Business -s apps/Bakabase.Service -Context BakabaseDbContext;
+
+Remove-Migration -v -c BakabaseDbContext -p legacy/Bakabase.InsideWorld.Business -s apps/Bakabase.Service;

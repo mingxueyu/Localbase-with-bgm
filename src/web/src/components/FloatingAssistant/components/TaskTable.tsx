@@ -1,0 +1,686 @@
+import type { BTask } from "@/core/models/BTask";
+
+import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import dayjs from "dayjs";
+import {
+  CaretRightOutlined,
+  CheckCircleOutlined,
+  ClearOutlined,
+  ClockCircleOutlined,
+  CopyOutlined,
+  ExclamationCircleOutlined,
+  LoadingOutlined,
+  PauseCircleOutlined,
+  PauseOutlined,
+  PushpinOutlined,
+  QuestionCircleOutlined,
+  SettingOutlined,
+  StopOutlined,
+  CloseOutlined,
+} from "@ant-design/icons";
+
+import { TaskAction, ActionsFilter } from "../constants";
+import { useTaskTimingSimulation } from "../hooks/useTaskTimingSimulation";
+
+import {
+  Button,
+  Chip,
+  Modal,
+  Progress,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  Tooltip,
+  toast,
+} from "@/components/bakaui";
+import BApi from "@/sdk/BApi";
+import { BTaskStatus, BTaskType } from "@/sdk/constants";
+import { useBakabaseContext } from "@/components/ContextProvider/BakabaseContextProvider";
+
+interface TaskTableProps {
+  tasks: BTask[];
+}
+
+type TaskFilter = "all" | "running" | "pending" | "completed" | "failed";
+
+const TaskStatusIcon = ({ task, onShowError }: { task: BTask; onShowError: () => void }) => {
+  const { t } = useTranslation();
+
+  switch (task.status) {
+    case BTaskStatus.NotStarted:
+      return (
+        <Tooltip content={t("floatingAssistant.tip.willRunAutomatically")} placement="top">
+          <Chip color="warning" size="sm" variant="light">
+            <ClockCircleOutlined className="text-base" />
+          </Chip>
+        </Tooltip>
+      );
+    case BTaskStatus.Cancelled:
+      return (
+        <Chip color="warning" size="sm" variant="light">
+          <CloseOutlined className="text-base" />
+        </Chip>
+      );
+    case BTaskStatus.Paused:
+      return (
+        <Chip color="warning" size="sm" variant="light">
+          <PauseCircleOutlined className="text-base" />
+        </Chip>
+      );
+    case BTaskStatus.Error:
+      return (
+        <Tooltip
+          color="danger"
+          content={task.briefError || task.error?.substring(0, 100) || "Error"}
+          placement="top"
+        >
+          <Button isIconOnly color="danger" size="sm" variant="light" onPress={onShowError}>
+            <ExclamationCircleOutlined className="text-base" />
+          </Button>
+        </Tooltip>
+      );
+    case BTaskStatus.Running:
+      return (
+        <Chip size="sm" variant="light">
+          <LoadingOutlined className="text-base" />
+        </Chip>
+      );
+    case BTaskStatus.Cancelling:
+      return (
+        <Tooltip content={t("floatingAssistant.status.cancelling")} placement="top">
+          <Chip color="warning" size="sm" variant="light">
+            <LoadingOutlined className="text-base" />
+          </Chip>
+        </Tooltip>
+      );
+    case BTaskStatus.Pausing:
+      return (
+        <Tooltip content={t("floatingAssistant.status.pausing")} placement="top">
+          <Chip color="warning" size="sm" variant="light">
+            <LoadingOutlined className="text-base" />
+          </Chip>
+        </Tooltip>
+      );
+    case BTaskStatus.Resuming:
+      return (
+        <Tooltip content={t("floatingAssistant.status.resuming")} placement="top">
+          <Chip color="secondary" size="sm" variant="light">
+            <LoadingOutlined className="text-base" />
+          </Chip>
+        </Tooltip>
+      );
+    case BTaskStatus.Completed:
+      return (
+        <Chip color="success" size="sm" variant="light">
+          <CheckCircleOutlined className="text-base" />
+        </Chip>
+      );
+    default:
+      return null;
+  }
+};
+
+export function TaskTable({ tasks }: TaskTableProps) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { createPortal } = useBakabaseContext();
+  const [cleaningTaskId, setCleaningTaskId] = useState<string | undefined>();
+  const [loadingTasks, setLoadingTasks] = useState<Map<string, TaskAction>>(new Map());
+  const [filter, setFilter] = useState<TaskFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<BTaskType | null>(null);
+  const { computeDisplayElapsedMs, computeDisplayRemainingMs } = useTaskTimingSimulation(tasks);
+
+  // Types that have at least one task
+  const typesWithTasks = useMemo(() => {
+    const types = new Set<BTaskType>();
+
+    tasks.forEach((t) => types.add(t.type));
+
+    return Array.from(types);
+  }, [tasks]);
+
+  const typeLabel = (type: BTaskType): string => {
+    switch (type) {
+      case BTaskType.Decompress:
+        return t("floatingAssistant.taskType.decompress");
+      case BTaskType.MoveFiles:
+        return t("floatingAssistant.taskType.moveFiles");
+      case BTaskType.MoveResources:
+        return t("floatingAssistant.taskType.moveResources");
+      case BTaskType.CopyFiles:
+        return t("floatingAssistant.taskType.copyFiles");
+      case 5:
+        return t("floatingAssistant.taskType.download"); // BTaskType.Download (pending SDK regen)
+      case BTaskType.Any:
+        return t("floatingAssistant.taskType.any");
+      default:
+        return String(type);
+    }
+  };
+
+  // Task counts by status
+  const taskCounts = useMemo(() => {
+    const counts = {
+      all: tasks.length,
+      running: 0,
+      pending: 0,
+      completed: 0,
+      failed: 0,
+    };
+
+    tasks.forEach((task) => {
+      switch (task.status) {
+        case BTaskStatus.Running:
+        case BTaskStatus.Cancelling:
+        case BTaskStatus.Pausing:
+        case BTaskStatus.Resuming:
+          counts.running++;
+          break;
+        case BTaskStatus.NotStarted:
+        case BTaskStatus.Paused:
+          counts.pending++;
+          break;
+        case BTaskStatus.Completed:
+          counts.completed++;
+          break;
+        case BTaskStatus.Error:
+        case BTaskStatus.Cancelled:
+          counts.failed++;
+          break;
+      }
+    });
+
+    return counts;
+  }, [tasks]);
+
+  // Filter and sort tasks (running first, then by status)
+  const filteredTasks = useMemo(() => {
+    let result = tasks;
+
+    // Apply type filter
+    if (typeFilter != null) {
+      result = result.filter((task) => task.type === typeFilter);
+    }
+
+    // Apply status filter
+    if (filter !== "all") {
+      result = result.filter((task) => {
+        switch (filter) {
+          case "running":
+            return (
+              task.status === BTaskStatus.Running ||
+              task.status === BTaskStatus.Cancelling ||
+              task.status === BTaskStatus.Pausing ||
+              task.status === BTaskStatus.Resuming
+            );
+          case "pending":
+            return task.status === BTaskStatus.NotStarted || task.status === BTaskStatus.Paused;
+          case "completed":
+            return task.status === BTaskStatus.Completed;
+          case "failed":
+            return task.status === BTaskStatus.Error || task.status === BTaskStatus.Cancelled;
+          default:
+            return true;
+        }
+      });
+    }
+
+    return [...result].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }, [tasks, filter, typeFilter]);
+
+  const columns = useMemo(
+    () => [
+      { key: "name", label: t("floatingAssistant.label.taskList") },
+      { key: "status", label: t("common.label.status") },
+      { key: "progress", label: t("common.label.progress") },
+      { key: "time", label: t("common.label.time") },
+      { key: "remaining", label: t("common.label.remaining") },
+      { key: "operations", label: t("common.label.operations") },
+    ],
+    [t],
+  );
+
+  const handleCopyError = (errorText: string) => {
+    navigator.clipboard.writeText(errorText).then(() => {
+      toast.success({ title: t("common.message.copiedToClipboard") });
+    });
+  };
+
+  const handleShowError = (task: BTask) => {
+    if (task.error) {
+      createPortal(Modal, {
+        defaultVisible: true,
+        size: "xl",
+        classNames: { wrapper: "floating-assistant-modal" },
+        title: t("common.label.error"),
+        children: (
+          <div className="relative">
+            <Tooltip content={t("common.action.copy")} placement="top">
+              <Button
+                isIconOnly
+                className="absolute top-1 right-1 z-10"
+                size="sm"
+                variant="light"
+                onPress={() => handleCopyError(task.error!)}
+              >
+                <CopyOutlined className="text-base" />
+              </Button>
+            </Tooltip>
+            <pre className="pr-8">{task.error}</pre>
+          </div>
+        ),
+        footer: { actions: ["cancel"] },
+      });
+    }
+  };
+
+  const setTaskLoading = (taskId: string, action: TaskAction) => {
+    setLoadingTasks(new Map(loadingTasks.set(taskId, action)));
+  };
+
+  const clearTaskLoading = (taskId: string) => {
+    setLoadingTasks((prev) => {
+      const next = new Map(prev);
+
+      next.delete(taskId);
+
+      return next;
+    });
+  };
+
+  const getActionLabel = (action: TaskAction): string => {
+    switch (action) {
+      case TaskAction.Start:
+        return t("floatingAssistant.status.started");
+      case TaskAction.Pause:
+        return t("floatingAssistant.status.paused");
+      case TaskAction.Resume:
+        return t("floatingAssistant.status.resumed");
+      // The API call only requests cancellation; the task may still be running
+      // when the toast fires. The status chip updates to "Cancelling" until
+      // the task actually exits.
+      case TaskAction.Stop:
+        return t("floatingAssistant.status.stopRequested");
+      default:
+        return "";
+    }
+  };
+
+  const handleTaskAction = async (task: BTask, action: TaskAction) => {
+    setTaskLoading(task.id, action);
+    try {
+      switch (action) {
+        case TaskAction.Start:
+          await BApi.backgroundTask.startBackgroundTask(task.id);
+          break;
+        case TaskAction.Pause:
+          await BApi.backgroundTask.pauseBackgroundTask(task.id);
+          break;
+        case TaskAction.Resume:
+          await BApi.backgroundTask.resumeBackgroundTask(task.id);
+          break;
+        case TaskAction.Stop:
+          await BApi.backgroundTask.stopBackgroundTask(task.id);
+          break;
+      }
+      toast.success({ title: `${task.name}: ${getActionLabel(action)}` });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : t("common.error.unknownError");
+
+      toast.danger({ title: `${task.name}: ${message}` });
+    } finally {
+      clearTaskLoading(task.id);
+    }
+  };
+
+  const renderTaskActions = (task: BTask) => {
+    const actions: React.ReactNode[] = [];
+
+    Object.entries(ActionsFilter).forEach(([key, filter]) => {
+      if (!filter(task)) return;
+      const action = parseInt(key, 10) as TaskAction;
+      const isLoading = loadingTasks.get(task.id) === action;
+
+      switch (action) {
+        case TaskAction.Start:
+        case TaskAction.Resume:
+          actions.push(
+            <Tooltip
+              key={`${action}-${task.id}`}
+              content={
+                action === TaskAction.Start ? t("common.action.start") : t("common.action.resume")
+              }
+              placement="top"
+            >
+              <Button
+                isIconOnly
+                color="secondary"
+                isLoading={isLoading}
+                size="sm"
+                variant="light"
+                onPress={() => handleTaskAction(task, action)}
+              >
+                <CaretRightOutlined className="text-base" />
+              </Button>
+            </Tooltip>,
+          );
+          break;
+        case TaskAction.Pause:
+          actions.push(
+            <Tooltip key={`pause-${task.id}`} content={t("common.action.pause")} placement="top">
+              <Button
+                isIconOnly
+                color="warning"
+                isLoading={isLoading}
+                size="sm"
+                variant="light"
+                onPress={() => handleTaskAction(task, action)}
+              >
+                <PauseOutlined className="text-base" />
+              </Button>
+            </Tooltip>,
+          );
+          break;
+        case TaskAction.Stop:
+          actions.push(
+            <Tooltip
+              key={`stop-${task.id}`}
+              color="danger"
+              content={t("common.action.stop")}
+              placement="top"
+            >
+              <Button
+                isIconOnly
+                color="danger"
+                isLoading={isLoading}
+                size="sm"
+                variant="light"
+                onPress={() => {
+                  createPortal(Modal, {
+                    defaultVisible: true,
+                    title: t("floatingAssistant.modal.stoppingTaskTitle", { taskName: task.name }),
+                    children: task.messageOnInterruption ?? t("common.confirm.stopTask"),
+                    onOk: () => handleTaskAction(task, TaskAction.Stop),
+                    classNames: { wrapper: "floating-assistant-modal" },
+                  });
+                }}
+              >
+                <StopOutlined className="text-base" />
+              </Button>
+            </Tooltip>,
+          );
+          break;
+        case TaskAction.Clean:
+          actions.push(
+            <Tooltip
+              key={`clean-${task.id}`}
+              content={t("floatingAssistant.tip.removeFromList")}
+              placement="top"
+            >
+              <Button
+                isIconOnly
+                size="sm"
+                variant="light"
+                onPress={() => setCleaningTaskId(task.id)}
+              >
+                <ClearOutlined className="text-base" />
+              </Button>
+            </Tooltip>,
+          );
+          break;
+        case TaskAction.Config:
+          actions.push(
+            <Tooltip
+              key={`config-${task.id}`}
+              content={t("common.action.configure")}
+              placement="top"
+            >
+              <Button
+                isIconOnly
+                size="sm"
+                variant="light"
+                onPress={() => {
+                  createPortal(Modal, {
+                    defaultVisible: true,
+                    title: t("common.tip.leavePageWarning"),
+                    children: t("common.confirm.short"),
+                    onOk: () => navigate("/background-task"),
+                    classNames: { wrapper: "floating-assistant-modal" },
+                  });
+                }}
+              >
+                <SettingOutlined className="text-base" />
+              </Button>
+            </Tooltip>,
+          );
+          break;
+      }
+    });
+
+    return actions;
+  };
+
+  const filterOptions: {
+    key: TaskFilter;
+    label: string;
+    color?: "default" | "primary" | "success" | "danger" | "warning";
+  }[] = [
+    { key: "all", label: t("common.label.all") },
+    { key: "running", label: t("floatingAssistant.status.running"), color: "primary" },
+    { key: "pending", label: t("floatingAssistant.status.pending"), color: "warning" },
+    { key: "completed", label: t("floatingAssistant.status.completed"), color: "success" },
+    { key: "failed", label: t("floatingAssistant.status.failed"), color: "danger" },
+  ];
+
+  if (tasks.length === 0) {
+    return (
+      <div className="h-[80px] flex items-center justify-center">
+        {t("floatingAssistant.empty.noBackgroundTask")}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      {/* Type filter chips */}
+      {typesWithTasks.length > 1 && (
+        <div className="flex flex-wrap gap-1">
+          <Chip
+            className="cursor-pointer"
+            color={typeFilter == null ? "primary" : "default"}
+            size="sm"
+            variant={typeFilter == null ? "solid" : "flat"}
+            onClick={() => setTypeFilter(null)}
+          >
+            {t("floatingAssistant.taskType.all")}
+          </Chip>
+          {typesWithTasks.map((type) => (
+            <Chip
+              key={type}
+              className="cursor-pointer"
+              color={typeFilter === type ? "primary" : "default"}
+              size="sm"
+              variant={typeFilter === type ? "solid" : "flat"}
+              onClick={() => setTypeFilter(type)}
+            >
+              {typeLabel(type)}
+            </Chip>
+          ))}
+        </div>
+      )}
+
+      {/* Status filter chips */}
+      <div className="flex flex-wrap gap-1">
+        {filterOptions.map((option) => {
+          const count = taskCounts[option.key];
+          const isActive = filter === option.key;
+
+          return (
+            <Chip
+              key={option.key}
+              className="cursor-pointer"
+              color={isActive ? (option.color ?? "default") : "default"}
+              size="sm"
+              variant={isActive ? "solid" : "flat"}
+              onClick={() => setFilter(option.key)}
+            >
+              {option.label} ({count})
+            </Chip>
+          );
+        })}
+      </div>
+
+      <Table isCompact isStriped removeWrapper aria-label="Background tasks">
+        <TableHeader columns={columns}>
+          {(column) => <TableColumn key={column.key}>{column.label}</TableColumn>}
+        </TableHeader>
+        <TableBody emptyContent={t("floatingAssistant.empty.noTasksMatchFilter")}>
+          {filteredTasks.map((task) => (
+            <TableRow
+              key={task.id}
+              className={`transition-opacity ${task.id === cleaningTaskId ? "opacity-0" : ""} ${task.status === BTaskStatus.Error ? "task-row-error" : ""}`}
+              onTransitionEnd={(evt) => {
+                if (evt.propertyName === "opacity" && task.id === cleaningTaskId) {
+                  BApi.backgroundTask.cleanBackgroundTask(task.id);
+                }
+              }}
+            >
+              {/* Name */}
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  <span className="truncate max-w-[200px]">{task.name}</span>
+                  {task.isPersistent && (
+                    <Tooltip
+                      color="secondary"
+                      content={t("floatingAssistant.tip.persistentScheduledTask")}
+                    >
+                      <PushpinOutlined className="text-base opacity-40" />
+                    </Tooltip>
+                  )}
+                  {task.description && (
+                    <Tooltip color="secondary" content={task.description}>
+                      <QuestionCircleOutlined className="text-base opacity-60" />
+                    </Tooltip>
+                  )}
+                  {task.process && (
+                    <Chip color="success" size="sm" variant="light">
+                      {task.process}
+                    </Chip>
+                  )}
+                </div>
+              </TableCell>
+              {/* Status */}
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  <TaskStatusIcon task={task} onShowError={() => handleShowError(task)} />
+                  {task.status === BTaskStatus.Error && task.briefError && (
+                    <span
+                      className="text-xs text-danger truncate max-w-[100px]"
+                      title={task.briefError}
+                    >
+                      {task.briefError}
+                    </span>
+                  )}
+                </div>
+              </TableCell>
+              {/* Progress */}
+              <TableCell>
+                <div className="relative min-w-[60px]">
+                  <Progress
+                    className={task.status === BTaskStatus.Running ? "task-progress-animated" : ""}
+                    classNames={{
+                      indicator:
+                        task.status === BTaskStatus.Running ? "progress-bar-indicator" : "",
+                    }}
+                    color="primary"
+                    size="sm"
+                    value={task.percentage}
+                  />
+                  <div className="absolute top-0 left-0 flex items-center justify-center w-full h-full text-xs">
+                    {task.percentage}%
+                  </div>
+                </div>
+              </TableCell>
+              {/* Time - combined started + elapsed */}
+              <TableCell>
+                <div className="flex flex-col text-xs whitespace-nowrap h-[2lh]">
+                  <span className="text-default-500">
+                    {task.startedAt ? dayjs(task.startedAt).format("HH:mm:ss") : "--:--:--"}
+                  </span>
+                  <span className="font-medium">
+                    {(() => {
+                      const ms = computeDisplayElapsedMs(task);
+
+                      return ms != null ? dayjs.duration(ms).format("HH:mm:ss") : "--:--:--";
+                    })()}
+                  </span>
+                </div>
+              </TableCell>
+              {/* Remaining */}
+              <TableCell>
+                {(() => {
+                  // Show nothing for completed/cancelled tasks
+                  if (
+                    task.status === BTaskStatus.Completed ||
+                    task.status === BTaskStatus.Cancelled ||
+                    task.percentage === 100
+                  ) {
+                    return null;
+                  }
+                  const ms = computeDisplayRemainingMs(task);
+
+                  if (ms == null) {
+                    // Show next run time for persistent tasks
+                    if (task.nextTimeStartAt) {
+                      return (
+                        <Tooltip content={t("floatingAssistant.label.nextRun")} placement="top">
+                          <span className="text-xs text-default-500">
+                            {dayjs(task.nextTimeStartAt).format("HH:mm")}
+                          </span>
+                        </Tooltip>
+                      );
+                    }
+
+                    return null;
+                  }
+                  const totalSeconds = Math.floor(ms / 1000);
+                  const hours = Math.floor(totalSeconds / 3600);
+                  const minutes = Math.floor((totalSeconds % 3600) / 60);
+                  const seconds = totalSeconds % 60;
+                  let remaining: string;
+
+                  if (totalSeconds < 60) {
+                    remaining = "< 1m";
+                  } else if (hours > 0) {
+                    remaining = `${hours}h ${minutes}m`;
+                  } else {
+                    remaining = `${minutes}m ${seconds}s`;
+                  }
+                  const estimatedEndTime = dayjs().add(ms, "millisecond").format("HH:mm");
+
+                  return (
+                    <Tooltip
+                      content={`${t("floatingAssistant.tip.estimatedCompletion")}: ${estimatedEndTime}`}
+                      placement="top"
+                    >
+                      <span className="cursor-help text-xs">{remaining}</span>
+                    </Tooltip>
+                  );
+                })()}
+              </TableCell>
+              {/* Operations */}
+              <TableCell>
+                <div className="flex items-center gap-1">{renderTaskActions(task)}</div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

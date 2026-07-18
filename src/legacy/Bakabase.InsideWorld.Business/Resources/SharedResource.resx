@@ -1,0 +1,765 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Category_ComponentWithTypeHasNotBeenConfigured" xml:space="preserve">
+    <value>Component with type [{0}] has not been configured for category [{1}]</value>
+  </data>
+  <data name="Category_Invalid" xml:space="preserve">
+    <value>Invalid categories: {0}</value>
+  </data>
+  <data name="Category_MediaLibraryExistsOnDeletion" xml:space="preserve">
+    <value>Category can not be deleted when its media libraries exists</value>
+  </data>
+  <data name="Chinese" xml:space="preserve">
+    <value>Chinese</value>
+  </data>
+  <data name="Component_DuplicatesAreFound" xml:space="preserve">
+    <value>Duplicate components are found: {0}</value>
+  </data>
+  <data name="Component_Invalid" xml:space="preserve">
+    <value>Component [{0}] is invalid</value>
+  </data>
+  <data name="Component_KeyCanNotBeEmpty" xml:space="preserve">
+    <value>Key of component can not be empty</value>
+  </data>
+  <data name="Component_NotDeletableWhenUsingByCategories" xml:space="preserve">
+    <value>Component can not be deleted if it is being used by categories: {0}</value>
+  </data>
+  <data name="Component_OptionsAppliedToWrongTypeDescriptor" xml:space="preserve">
+    <value>Options can not be applied to [{0}] type component [{1}]</value>
+  </data>
+  <data name="Component_OptionsAreNotConfigured" xml:space="preserve">
+    <value>Options of component [{0}] are not configured</value>
+  </data>
+  <data name="Component_OptionsWithIdAreNotFound" xml:space="preserve">
+    <value>Options with id [{0}] are not found</value>
+  </data>
+  <data name="Component_TypeMismatch" xml:space="preserve">
+    <value>Type wanted: [{0}], but got [{1}] from [{2}]</value>
+  </data>
+  <data name="CookieValidation_Fail" xml:space="preserve">
+    <value>Failed to validate cookie. Requested url: {0}, message: {1}, content: {2}</value>
+  </data>
+  <data name="CustomProperty_DescriptorNotFound" xml:space="preserve">
+    <value>Descriptor for property with type:{0} is not found</value>
+  </data>
+  <data name="Downloader_BilibiliCookieIsInvalid" xml:space="preserve">
+    <value>Can not get mid from cookie, please make sure cookie is correct</value>
+  </data>
+  <data name="Downloader_BilibiliFavoritesIsMissing" xml:space="preserve">
+    <value>Bilibili favorites is missing</value>
+  </data>
+  <data name="Downloader_DownloaderCountExceeded" xml:space="preserve">
+    <value>Downloader limits exceeded, [{0}] downloader is being used by other task(s) [{1}]</value>
+  </data>
+  <data name="Downloader_DownloaderOptionsValidatorNotRegistered" xml:space="preserve">
+    <value>Downloader options validator is registered for third party {0}:{1}</value>
+  </data>
+  <data name="Downloader_FailedToStart" xml:space="preserve">
+    <value>Failed to start [{0}]: {1}</value>
+  </data>
+  <data name="Downloader_KeyIsMissing" xml:space="preserve">
+    <value>Key is missing</value>
+  </data>
+  <data name="Downloader_MayBeDuplicate" xml:space="preserve">
+    <value>The following tasks may exist: {0}, sure to create?</value>
+  </data>
+  <data name="Downloader_UnknownThirdPartyId" xml:space="preserve">
+    <value>Unknown third party id: {0}</value>
+  </data>
+  <data name="Downloader_UnknownType" xml:space="preserve">
+    <value>Unknown type: {0}</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="FileDoesNotExistInPath" xml:space="preserve">
+    <value>{0} does not exist in {1}</value>
+  </data>
+  <data name="FileMover_DuplicateSourcesAreFound" xml:space="preserve">
+    <value>Duplicate sources are found: {0}</value>
+  </data>
+  <data name="FileMover_DuplicateTargetsAreFound" xml:space="preserve">
+    <value>Duplicate targets are found: {0}</value>
+  </data>
+  <data name="FileMover_SourcesCantBeSubOfSources" xml:space="preserve">
+    <value>Sources can not be sub path of sources: {0}</value>
+  </data>
+  <data name="FileMover_TargetsCantBeSubOfSources" xml:space="preserve">
+    <value>Targets can not be sub path of sources: {0}</value>
+  </data>
+  <data name="FilesDoNotExistInPath" xml:space="preserve">
+    <value>{0} do not exist in {1}</value>
+  </data>
+  <data name="French" xml:space="preserve">
+    <value>French</value>
+  </data>
+  <data name="German" xml:space="preserve">
+    <value>German</value>
+  </data>
+  <data name="Japanese" xml:space="preserve">
+    <value>Japanese</value>
+  </data>
+  <data name="Korean" xml:space="preserve">
+    <value>Korean</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_CustomProperty" xml:space="preserve">
+    <value>CustomProperty</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Favorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Original" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_ReleaseDt" xml:space="preserve">
+    <value>ReleaseDt</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Series" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Volume_Index" xml:space="preserve">
+    <value>VolumeIndex</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Volume_Name" xml:space="preserve">
+    <value>VolumeName</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Volume_Title" xml:space="preserve">
+    <value>VolumeTitle</value>
+  </data>
+  <data name="NewFolderName" xml:space="preserve">
+    <value>New Folder</value>
+  </data>
+  <data name="PathIsNotFound" xml:space="preserve">
+    <value>{0} is not found</value>
+  </data>
+  <data name="PathsShouldBeInSameDirectory" xml:space="preserve">
+    <value>Paths should be in same directory</value>
+  </data>
+  <data name="Resource_CannotSaveCoverToCurrentDirectoryForSingleFileResource" xml:space="preserve">
+    <value>Cover file can not be saved to resource directory for single-file-resource</value>
+  </data>
+  <data name="Resource_CoverMustBeInDirectory" xml:space="preserve">
+    <value>The cover must be stored in a directory</value>
+  </data>
+  <data name="Resource_MovingTaskSummary" xml:space="preserve">
+    <value>Moving {0} to {1}</value>
+  </data>
+  <data name="Resource_MovingTaskSummaryForSingleResource" xml:space="preserve">
+    <value>Moving to {0}</value>
+  </data>
+  <data name="Resource_MovingTaskSummaryForSingleResourceWithMediaLibrary" xml:space="preserve">
+    <value>Moving to media library {0}:{1}</value>
+  </data>
+  <data name="Resource_MovingTaskSummaryWithMediaLibrary" xml:space="preserve">
+    <value>Moving {0} to media library {1}:{2}</value>
+  </data>
+  <data name="Resource_NotFound" xml:space="preserve">
+    <value>Resource with id:{0} is not found</value>
+  </data>
+  <data name="Russian" xml:space="preserve">
+    <value>Russian</value>
+  </data>
+  <data name="Spanish" xml:space="preserve">
+    <value>Spanish</value>
+  </data>
+  <data name="TypeIsNotFound" xml:space="preserve">
+    <value>Type {0} is not found</value>
+  </data>
+  <data name="ValueIsNotSet" xml:space="preserve">
+    <value>{0} is not set</value>
+  </data>
+  <data name="Migration_V190_DefaultPropertyName_Cover" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Resource_Property_Reserved_Introduction_Name" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="Resource_Property_Reserved_Rating_Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Property_DescriptorIsNotFound" xml:space="preserve">
+    <value>Property descriptor is not found for type: {0}, id: {1}</value>
+  </data>
+  <data name="BuiltinPropertyForDisplayName.Filename" xml:space="preserve">
+    <value>Filename</value>
+  </data>
+  <data name="Dependency_Component_ffmpeg_Name" xml:space="preserve">
+    <value>ffmpeg</value>
+  </data>
+  <data name="Dependency_Component_lux_Name" xml:space="preserve">
+    <value>lux</value>
+  </data>
+  <data name="Dependency_Component_ffmpeg_Description" xml:space="preserve">
+    <value>This component is used to process media files. 
+You can go to https://www.ffmpeg.org/ to download the executables. 
+Please make sure there are ffmpeg.exe and ffprobe.exe in your folder. 
+The version of ffmpeg is not limited.</value>
+  </data>
+  <data name="Dependency_Component_lux_Description" xml:space="preserve">
+    <value>This component is used to download online videos. 
+You can go to https://github.com/iawia002/lux to download the executables manually. 
+Please make sure there is a lux.exe in your folder. 
+The version of lux is not limited.</value>
+  </data>
+  <data name="Dependency_Component_Bakabase.Updater_Description" xml:space="preserve">
+    <value>This component is used to update Bakabase app.</value>
+  </data>
+  <data name="Dependency_Component_Bakabase.Updater_Name" xml:space="preserve">
+    <value>Bakabase Updater</value>
+  </data>
+  <data name="BackgroundTask_PrepareCache_Name" xml:space="preserve">
+    <value>Prepare cache</value>
+  </data>
+  <data name="BackgroundTask_SyncMediaLibrary_Name" xml:space="preserve">
+    <value>Sync media library</value>
+  </data>
+  <data name="BackgroundTask_MoveFiles_Name" xml:space="preserve">
+    <value>Move files</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="BackgroundTask_Enhance_Name" xml:space="preserve">
+    <value>Enhance</value>
+  </data>
+  <data name="Decompress" xml:space="preserve">
+    <value>Decompress</value>
+  </data>
+  <data name="MoveFiles" xml:space="preserve">
+    <value>Move files</value>
+  </data>
+  <data name="BTask_Name_Enhancement" xml:space="preserve">
+    <value>Enhancement</value>
+  </data>
+  <data name="BTask_Description_Enhancement" xml:space="preserve">
+    <value>Check and enhance all unenhanced resources</value>
+  </data>
+  <data name="BTask_Name_PrepareCache" xml:space="preserve">
+    <value>Prepare cache</value>
+  </data>
+  <data name="BTask_Name_PrepareData" xml:space="preserve">
+    <value>Prepare data</value>
+  </data>
+  <data name="BTask_Name_ResourceData" xml:space="preserve">
+    <value>Prepare resource data</value>
+  </data>
+  <data name="BTask_Name_MoveFiles" xml:space="preserve">
+    <value>Move files</value>
+  </data>
+  <data name="BTask_Description_PrepareCache" xml:space="preserve">
+    <value>Prepare cache for resources; caching can improve resource loading speed</value>
+  </data>
+  <data name="BTask_Description_PrepareData" xml:space="preserve">
+    <value>Prepare cover and playable item data for all resources</value>
+  </data>
+  <data name="BTask_Description_ResourceData" xml:space="preserve">
+    <value>Prepare cover, playable item, and metadata data for all resources</value>
+  </data>
+  <data name="BTask_Name_RefreshResourcesCache" xml:space="preserve">
+    <value>Refresh cache</value>
+  </data>
+  <data name="BTask_Description_RefreshResourcesCache" xml:space="preserve">
+    <value>Rebuild cover and playable item cache for the selected resources</value>
+  </data>
+  <data name="BTask_MessageOnInterruption_MoveFiles" xml:space="preserve">
+    <value>Some files are still in the process of being moved; forcibly interrupting may result in incomplete target files or folders.</value>
+  </data>
+  <data name="BTask_FailedToRunTaskDueToConflict" xml:space="preserve">
+    <value>Task conflict detected: Task [{0}] cannot run simultaneously with tasks [{1}]</value>
+  </data>
+  <data name="BTask_FailedToRunTaskDueToDependency" xml:space="preserve">
+    <value>Task [{0}] is waiting for dependencies to complete: {1}</value>
+  </data>
+  <data name="BTask_FailedToRunTaskDueToUnknownTaskId" xml:space="preserve">
+    <value>Failed to run task: task id [{0}] is not found</value>
+  </data>
+  <data name="BTask_FailedToRunTaskDueToIdExisting" xml:space="preserve">
+    <value>Failed to run task: task [{0}]{1} exists</value>
+  </data>
+  <data name="MoveFile" xml:space="preserve">
+    <value>Move [{0}] to [{1}]</value>
+  </data>
+  <data name="MoveResource" xml:space="preserve">
+    <value>Move resource</value>
+  </data>
+  <data name="MoveResourceDetail" xml:space="preserve">
+    <value>Move resource [{0}] to media library [{1}] and with new path [{2}]</value>
+  </data>
+  <data name="WrongPassword" xml:space="preserve">
+    <value>Wrong password</value>
+  </data>
+  <data name="DeletingInvalidResources" xml:space="preserve">
+    <value>Deleting {0} invalid resources</value>
+  </data>
+  <data name="PostParser_ParseAll_TaskName" xml:space="preserve">
+    <value>Parse posts</value>
+  </data>
+  <data name="BTask_CanNotReplaceAnActiveTask" xml:space="preserve">
+    <value>An active task [{0}]{1} can not be replaced</value>
+  </data>
+  <data name="MediaType_Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="MediaType_Audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="MediaType_Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="MediaType_Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Resource" xml:space="preserve">
+    <value>Resource</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Enhancer_CircularDependencyOrUnsatisfiedPredecessorsDetected" xml:space="preserve">
+    <value>Circular dependency or unsatisfied predecessors detected in enhancers: {0}</value>
+  </data>
+  <data name="MediaLibraryTemplate_NotDeletableWhenUsingByMediaLibraries" xml:space="preserve">
+    <value>Not deletable when using by media libraries: {0}</value>
+  </data>
+  <data name="Init" xml:space="preserve">
+    <value>Init</value>
+  </data>
+  <data name="ResourceDiscovery" xml:space="preserve">
+    <value>Resource discovery</value>
+  </data>
+  <data name="PickResourcesToValidate" xml:space="preserve">
+    <value>Picke resources to validate</value>
+  </data>
+  <data name="PropertyValuesGeneratedOnSynchronization" xml:space="preserve">
+    <value>Properties generated on synchronization</value>
+  </data>
+  <data name="NoPropertiesGeneratedOnSynchronization" xml:space="preserve">
+    <value>No properties generated on synchronization</value>
+  </data>
+  <data name="DiscoveringPlayableFiles" xml:space="preserve">
+    <value>Discovering playable files</value>
+  </data>
+  <data name="FoundPlayableFiles" xml:space="preserve">
+    <value>Found playable files</value>
+  </data>
+  <data name="NoPlayableFiles" xml:space="preserve">
+    <value>No playable files</value>
+  </data>
+  <data name="NoExtensionsConfigured" xml:space="preserve">
+    <value>No extensions configured</value>
+  </data>
+  <data name="NoPlayableFileLocatorConfigured" xml:space="preserve">
+    <value>Playable file locator is not configured</value>
+  </data>
+  <data name="RunningEnhancers" xml:space="preserve">
+    <value>Running enhancers</value>
+  </data>
+  <data name="StartEnhancing" xml:space="preserve">
+    <value>Start enhancing</value>
+  </data>
+  <data name="ResourceEnhanced" xml:space="preserve">
+    <value>Resource enhanced</value>
+  </data>
+  <data name="Enhancer" xml:space="preserve">
+    <value>Enhancer</value>
+  </data>
+  <data name="Context" xml:space="preserve">
+    <value>Context</value>
+  </data>
+  <data name="ResourceDisplayName" xml:space="preserve">
+    <value>Resource display name</value>
+  </data>
+  <data name="DisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="PlayableFiles" xml:space="preserve">
+    <value>Playable files</value>
+  </data>
+  <data name="MediaLibraryTemplate_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="MediaLibraryTemplate_Id" xml:space="preserve">
+    <value>Id</value>
+  </data>
+  <data name="PropertyValuesGeneratedByEnhancer" xml:space="preserve">
+    <value>Property value created by enhancer</value>
+  </data>
+  <data name="NoPropertyValuesGeneratedByEnhancer" xml:space="preserve">
+    <value>No property value is created by enhancer</value>
+  </data>
+  <data name="Found" xml:space="preserve">
+    <value>Found</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Searching</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="Keyword" xml:space="preserve">
+    <value>Keyword</value>
+  </data>
+  <data name="NoEnhancerConfigured" xml:space="preserve">
+    <value>No enhancer configured</value>
+  </data>
+  <data name="BuildingData" xml:space="preserve">
+    <value>Building data</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="EnhancementCompleted" xml:space="preserve">
+    <value>Enhancement completed</value>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="NoPropertyValuesGeneratedOnSynchronization" xml:space="preserve">
+    <value>No property value generated on synchronization</value>
+  </data>
+  <data name="BTask_Name_GenerateResourceMarker" xml:space="preserve">
+    <value>Generate resource marker</value>
+  </data>
+  <data name="BTask_Name_ResourceProfileIndex" xml:space="preserve">
+    <value>Build resource profile index</value>
+  </data>
+  <data name="BTask_Description_ResourceProfileIndex" xml:space="preserve">
+    <value>Build the index between resources and profiles to speed up matching. Automatically rebuilds when resources or profiles change.</value>
+  </data>
+  <data name="BTask_Name_SearchIndex" xml:space="preserve">
+    <value>Build search index</value>
+  </data>
+  <data name="BTask_Description_SearchIndex" xml:space="preserve">
+    <value>Build the inverted index for fast resource searching</value>
+  </data>
+  <data name="BTask_Name_HealthScoring" xml:space="preserve">
+    <value>Score resource health</value>
+  </data>
+  <data name="BTask_Description_HealthScoring" xml:space="preserve">
+    <value>Evaluate enabled scoring profiles against matching resources and persist their scores.</value>
+  </data>
+  <data name="SearchIndex_LoadingResources" xml:space="preserve">
+    <value>Loading resources...</value>
+  </data>
+  <data name="SearchIndex_LoadedResources" xml:space="preserve">
+    <value>Loaded {0} resources</value>
+  </data>
+  <data name="SearchIndex_LoadedCustomPropertyValues" xml:space="preserve">
+    <value>Loaded {0} custom property values</value>
+  </data>
+  <data name="SearchIndex_LoadedReservedPropertyValues" xml:space="preserve">
+    <value>Loaded {0} reserved property values</value>
+  </data>
+  <data name="SearchIndex_BuildingIndex" xml:space="preserve">
+    <value>Building index...</value>
+  </data>
+  <data name="SearchIndex_IndexingProgress" xml:space="preserve">
+    <value>Indexed {0}/{1} resources</value>
+  </data>
+  <data name="SearchIndex_Completed" xml:space="preserve">
+    <value>Completed: {0} resources indexed</value>
+  </data>
+  <data name="SyncPathMark_Collecting" xml:space="preserve">
+    <value>Collecting path marks</value>
+  </data>
+  <data name="SyncPathMark_Collected" xml:space="preserve">
+    <value>Collected {0} path marks</value>
+  </data>
+  <data name="SyncPathMark_ProcessingResource" xml:space="preserve">
+    <value>Processing resource: {0}</value>
+  </data>
+  <data name="SyncPathMark_ProcessingProperty" xml:space="preserve">
+    <value>Processing property: {0}</value>
+  </data>
+  <data name="SyncPathMark_ProcessingMediaLibrary" xml:space="preserve">
+    <value>Processing media library: {0}</value>
+  </data>
+  <data name="SyncPathMark_FindingRelated" xml:space="preserve">
+    <value>Finding related marks</value>
+  </data>
+  <data name="SyncPathMark_FoundRelated" xml:space="preserve">
+    <value>Found {0} related marks</value>
+  </data>
+  <data name="SyncPathMark_EstablishingRelationships" xml:space="preserve">
+    <value>Establishing parent-child relationships</value>
+  </data>
+  <data name="SyncPathMark_Complete" xml:space="preserve">
+    <value>Path mark synchronization complete</value>
+  </data>
+  <data name="BTask_Name_SyncPathMarks" xml:space="preserve">
+    <value>Sync path marks</value>
+  </data>
+  <data name="BTask_Description_SyncPathMarks" xml:space="preserve">
+    <value>Synchronize all path marks</value>
+  </data>
+  <data name="BTask_MessageOnInterruption_SyncPathMarks" xml:space="preserve">
+    <value>Path mark synchronization is in progress; forcibly interrupting may result in incomplete synchronization.</value>
+  </data>
+  <data name="BTask_Name_SyncPathMark_Single" xml:space="preserve">
+    <value>Sync path mark</value>
+  </data>
+  <data name="BTask_Description_SyncPathMark_Single" xml:space="preserve">
+    <value>Synchronize selected path marks</value>
+  </data>
+  <data name="BTask_MessageOnInterruption_SyncPathMark_Single" xml:space="preserve">
+    <value>Path mark synchronization is in progress; forcibly interrupting may result in incomplete synchronization.</value>
+  </data>
+  <data name="BTask_Name_SyncSteam" xml:space="preserve">
+    <value>Sync Steam apps</value>
+  </data>
+  <data name="BTask_Description_SyncSteam" xml:space="preserve">
+    <value>Synchronize games from Steam library</value>
+  </data>
+  <data name="BTask_Name_SyncExHentai" xml:space="preserve">
+    <value>Sync ExHentai galleries</value>
+  </data>
+  <data name="BTask_Description_SyncExHentai" xml:space="preserve">
+    <value>Synchronize galleries from ExHentai favorites</value>
+  </data>
+  <data name="BTask_Name_SyncDLsite" xml:space="preserve">
+    <value>Sync DLsite works</value>
+  </data>
+  <data name="BTask_Description_SyncDLsite" xml:space="preserve">
+    <value>Synchronize works from DLsite purchases</value>
+  </data>
+  <data name="BTask_Name_DownloadDLsite" xml:space="preserve">
+    <value>Download DLsite: {0}</value>
+  </data>
+  <data name="BTask_Description_DownloadDLsite" xml:space="preserve">
+    <value>Downloading work {0} from DLsite</value>
+  </data>
+  <data name="BTask_Name_ScanDLsiteFolder" xml:space="preserve">
+    <value>Scan DLsite folders</value>
+  </data>
+  <data name="BTask_Description_ScanDLsiteFolder" xml:space="preserve">
+    <value>Scan configured folders to match DLsite works</value>
+  </data>
+  <data name="BTask_Name_ExtractDLsite" xml:space="preserve">
+    <value>Extract DLsite: {0}</value>
+  </data>
+  <data name="BTask_Description_ExtractDLsite" xml:space="preserve">
+    <value>Extracting DLsite work {0}</value>
+  </data>
+  <data name="BTask_Name_DownloadExternalCovers" xml:space="preserve">
+    <value>Download External Covers</value>
+  </data>
+  <data name="BTask_Description_DownloadExternalCovers" xml:space="preserve">
+    <value>Downloading cover images from external sources</value>
+  </data>
+  <data name="BTask_Name_SyncResources" xml:space="preserve">
+    <value>Sync Resources</value>
+  </data>
+  <data name="BTask_Description_SyncResources" xml:space="preserve">
+    <value>Syncing resources from file system</value>
+  </data>
+  <data name="BTask_MessageOnInterruption_SyncResources" xml:space="preserve">
+    <value>Resource sync was interrupted</value>
+  </data>
+  <data name="Dependency_NotInstalled_Message" xml:space="preserve">
+    <value>{0} is not installed. Please install it in the system settings page.</value>
+  </data>
+  <data name="Dependency_Installing_Message" xml:space="preserve">
+    <value>{0} is currently being installed. Please wait for it to complete.</value>
+  </data>
+  <data name="Dependency_Required_Message" xml:space="preserve">
+    <value>{0} is required for {1}. Installing {0} automatically...</value>
+  </data>
+  <data name="Dependency_Component_7z_Name" xml:space="preserve">
+    <value>7-Zip</value>
+  </data>
+  <data name="Dependency_Component_7z_Description" xml:space="preserve">
+    <value>This component is used for archive compression and extraction. It is required by other components such as ffmpeg and lux for their installation.</value>
+  </data>
+  <data name="Dependency_Component_LocaleEmulator_Name" xml:space="preserve">
+    <value>Locale Emulator</value>
+  </data>
+  <data name="Dependency_Component_LocaleEmulator_Description" xml:space="preserve">
+    <value>This component allows running applications with a different system locale (e.g., Japanese locale). Windows only.</value>
+  </data>
+  <data name="CodecNotSupportedByBrowsers" xml:space="preserve">
+    <value>Codec '{0}' is not supported by browsers</value>
+  </data>
+  <data name="BTask_Name_FetchExternalMetadata" xml:space="preserve">
+    <value>Fetch External Metadata</value>
+  </data>
+  <data name="BTask_Description_FetchExternalMetadata" xml:space="preserve">
+    <value>Fetching metadata and covers from external sources (Steam, DLsite, ExHentai)</value>
+  </data>
+  <data name="ResourceSync_Complete" xml:space="preserve">
+    <value>Resource sync complete</value>
+  </data>
+  <data name="CookieCapture_Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="CookieCapture_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CookieCapture_WaitingForLogin" xml:space="preserve">
+    <value>Please log in, or click Confirm if already logged in</value>
+  </data>
+  <data name="CookieCapture_LoginDetected" xml:space="preserve">
+    <value>Login detected, extracting cookies...</value>
+  </data>
+  <data name="CookieCapture_ExtractingCookies" xml:space="preserve">
+    <value>Extracting cookies...</value>
+  </data>
+  <data name="CookieCapture_NavigatingTo" xml:space="preserve">
+    <value>Navigating to {0}...</value>
+  </data>
+  <data name="CookieCapture_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="CookieCapture_Cancelled" xml:space="preserve">
+    <value>Cookie import was cancelled. You can try again when ready.</value>
+  </data>
+  <data name="CookieCapture_LoginTo" xml:space="preserve">
+    <value>Login to {0}</value>
+  </data>
+  <data name="BTask_Name_SubscriptionCheck" xml:space="preserve">
+    <value>Check subscriptions</value>
+  </data>
+  <data name="BTask_Description_SubscriptionCheck" xml:space="preserve">
+    <value>Periodically check all enabled subscriptions for updates and emit a notification when new items are found.</value>
+  </data>
+  <data name="BTask_Name_WorkflowRunCleanup" xml:space="preserve">
+    <value>Clean up workflow run history</value>
+  </data>
+  <data name="BTask_Description_WorkflowRunCleanup" xml:space="preserve">
+    <value>Per workflow definition, keep the most recent 50 run rows and delete the rest.</value>
+  </data>
+</root>

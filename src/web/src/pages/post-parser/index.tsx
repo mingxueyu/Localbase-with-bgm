@@ -1,0 +1,492 @@
+"use client";
+
+import { useTranslation } from "react-i18next";
+import {
+  AiOutlineCopy,
+  AiOutlineDelete,
+  AiOutlineDownload,
+  AiOutlinePlusCircle,
+  AiOutlineQuestionCircle,
+  AiOutlineReload,
+  AiOutlineSetting,
+  AiOutlineWarning,
+} from "react-icons/ai";
+import _ from "lodash";
+import { useEffect } from "react";
+import * as XLSX from "xlsx";
+
+import {
+  Alert,
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  Chip,
+  Modal,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  Textarea,
+  toast,
+} from "@/components/bakaui";
+import { useBakabaseContext } from "@/components/ContextProvider/BakabaseContextProvider";
+import FeatureStatusTip from "@/components/FeatureStatusTip";
+import BApi from "@/sdk/BApi";
+import {
+  PostParserSource,
+  PostParseTarget,
+  PostParseTargetLabel,
+  postParserSources,
+  postParseTargets,
+  ThirdPartyId,
+} from "@/sdk/constants";
+import { useThirdPartyOptionsStore } from "@/stores/options";
+import { usePostParserTasksStore } from "@/stores/postParserTasks";
+import ConfigurationModal from "@/pages/post-parser/components/ConfigurationModal";
+import ThirdPartyIcon from "@/components/ThirdPartyIcon";
+import TampermonkeyInstallButton from "@/components/ThirdPartyConfig/base/TampermonkeyInstallButton";
+import DownloadInfoResultRenderer from "@/pages/post-parser/components/DownloadInfoResultRenderer";
+
+const ThirdPartyMap: Record<PostParserSource, ThirdPartyId> = {
+  [PostParserSource.SoulPlus]: ThirdPartyId.SoulPlus,
+};
+
+const PostParserPage = () => {
+  const { t } = useTranslation();
+  const { createPortal } = useBakabaseContext();
+  const thirdPartyOptions = useThirdPartyOptionsStore((state) => state.data);
+
+  const allTasks = usePostParserTasksStore((state) => state.tasks);
+  const tasks = allTasks.filter((t) => !t.isDeleted);
+
+  useEffect(() => {}, []);
+
+  const getResultData = (
+    results: Record<string | number, any>,
+    target: PostParseTarget,
+  ): any | undefined => {
+    return results[target] ?? results[PostParseTargetLabel[target]];
+  };
+
+  const renderTargetResult = (target: PostParseTarget, data: any) => {
+    // Target-specific renderers
+    if (target === PostParseTarget.DownloadInfo) {
+      return <DownloadInfoResultRenderer data={data} />;
+    }
+
+    // Fallback for unknown targets
+    return (
+      <Chip color={"success"} size={"sm"} variant={"flat"}>
+        {t<string>(`PostParseTarget.${PostParseTargetLabel[target]}`)}
+      </Chip>
+    );
+  };
+
+  const renderResultCell = (
+    results: Record<string | number, any> | undefined,
+    targets: PostParseTarget[],
+    error?: string,
+  ) => {
+    if (error) {
+      return (
+        <div className={"flex items-center gap-1"}>
+          <Chip color={"danger"} size={"sm"} variant={"flat"}>
+            {t<string>("postParser.label.error")}
+          </Chip>
+          <Button
+            isIconOnly
+            color={"danger"}
+            size={"sm"}
+            variant={"light"}
+            onPress={() => {
+              createPortal(Modal, {
+                defaultVisible: true,
+                size: "xl",
+                children: <pre className={"whitespace-pre-wrap break-all"}>{error}</pre>,
+                footer: { actions: ["cancel"] },
+              });
+            }}
+          >
+            <AiOutlineWarning className={"text-base"} />
+          </Button>
+        </div>
+      );
+    }
+
+    if (!results || Object.keys(results).length === 0) {
+      return (
+        <div className={"text-default-400 text-sm"}>{t<string>("postParser.label.pending")}</div>
+      );
+    }
+
+    return (
+      <div className={"flex flex-col gap-2"}>
+        {targets.map((target) => {
+          const data = getResultData(results, target);
+
+          if (data == null) {
+            return (
+              <Chip key={target} size={"sm"} variant={"flat"}>
+                {t<string>(`PostParseTarget.${PostParseTargetLabel[target]}`)} -{" "}
+                {t<string>("postParser.label.pending")}
+              </Chip>
+            );
+          }
+
+          return <div key={target}>{renderTargetResult(target, data)}</div>;
+        })}
+      </div>
+    );
+  };
+
+  const handleExport = () => {
+    const rows: Record<string, any>[] = [];
+
+    for (const task of tasks) {
+      if (!task.results || Object.keys(task.results).length === 0) {
+        rows.push({
+          ID: task.id,
+          Source: PostParserSource[task.source] ?? task.source,
+          Link: task.link,
+          Title: task.title ?? "",
+          Target: "",
+          "Resource Link": "",
+          "Access Code": "",
+          Password: "",
+          Error: "",
+          ParsedAt: "",
+        });
+        continue;
+      }
+
+      for (const [targetKey, result] of Object.entries(task.results)) {
+        const targetName = t<string>(
+          `PostParseTarget.${PostParseTargetLabel[Number(targetKey) as PostParseTarget] ?? targetKey}`,
+        );
+
+        if (result.data && typeof result.data === "object") {
+          const data = result.data as any;
+
+          if (data.resources && Array.isArray(data.resources) && data.resources.length > 0) {
+            for (const r of data.resources) {
+              rows.push({
+                ID: task.id,
+                Source: PostParserSource[task.source] ?? task.source,
+                Link: task.link,
+                Title: data.title ?? task.title ?? "",
+                Target: targetName,
+                "Resource Link": r.link ?? "",
+                "Access Code": r.code ?? "",
+                Password: r.password ?? "",
+                Error: result.error ?? "",
+                ParsedAt: result.parsedAt ?? "",
+              });
+            }
+          } else {
+            // Generic JSON: flatten top-level fields
+            const flatFields: Record<string, string> = {};
+
+            for (const [k, v] of Object.entries(data)) {
+              flatFields[k] = typeof v === "object" ? JSON.stringify(v) : String(v ?? "");
+            }
+            rows.push({
+              ID: task.id,
+              Source: PostParserSource[task.source] ?? task.source,
+              Link: task.link,
+              Title: task.title ?? "",
+              Target: targetName,
+              ...flatFields,
+              Error: result.error ?? "",
+              ParsedAt: result.parsedAt ?? "",
+            });
+          }
+        } else {
+          rows.push({
+            ID: task.id,
+            Source: PostParserSource[task.source] ?? task.source,
+            Link: task.link,
+            Title: task.title ?? "",
+            Target: targetName,
+            Error: result.error ?? "",
+            ParsedAt: result.parsedAt ?? "",
+          });
+        }
+      }
+    }
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(wb, ws, "PostParser");
+    XLSX.writeFile(wb, `post-parser-export-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+
+  return (
+    <div>
+      <div className={"flex justify-between items-center"}>
+        <div className={"flex items-center gap-2"}>
+          <Button
+            color={"primary"}
+            size={"sm"}
+            onPress={() => {
+              let linksTextMap: Record<number, string> = {};
+              let selectedTargets: PostParseTarget[] = postParseTargets.map((t) => t.value);
+
+              createPortal(Modal, {
+                defaultVisible: true,
+                size: "xl",
+                title: t<string>("postParser.action.addTasks"),
+                children: (
+                  <div className={"flex flex-col gap-4"}>
+                    <div>
+                      <div className={"text-sm font-semibold mb-2"}>
+                        {t<string>("postParser.label.selectTargets")}
+                      </div>
+                      <CheckboxGroup
+                        defaultValue={selectedTargets.map(String)}
+                        orientation={"horizontal"}
+                        onValueChange={(v) => {
+                          selectedTargets = v.map(Number) as PostParseTarget[];
+                        }}
+                      >
+                        {postParseTargets.map((target) => (
+                          <Checkbox key={target.value} value={String(target.value)}>
+                            {t<string>(`PostParseTarget.${target.label}`)}
+                          </Checkbox>
+                        ))}
+                      </CheckboxGroup>
+                    </div>
+                    {postParserSources.map((s) => {
+                      return (
+                        <Textarea
+                          key={s.value}
+                          label={t<string>("postParser.input.postLinks", {
+                            source: s.label,
+                          })}
+                          minRows={10}
+                          placeholder={`https://xxxxxxx
+https://xxxxxxx
+...`}
+                          onValueChange={(v) => {
+                            linksTextMap[s.value] = v;
+                          }}
+                        />
+                      );
+                    })}
+                    <FeatureStatusTip
+                      name={t<string>("postParser.tip.otherSitesSupport")}
+                      status={"developing"}
+                    />
+                  </div>
+                ),
+                onOk: async () => {
+                  const linksMap = _.mapValues(linksTextMap, (value) =>
+                    value
+                      .split("\n")
+                      .map((x) => x.trim())
+                      .filter((x) => x),
+                  );
+
+                  await BApi.postParser.addPostParserTasks({
+                    sourceLinksMap: linksMap,
+                    targets: selectedTargets,
+                  } as any);
+                },
+              });
+            }}
+          >
+            <AiOutlinePlusCircle className={"text-base"} />
+            {t<string>("postParser.action.addTasks")}
+          </Button>
+          <Button
+            size={"sm"}
+            onPress={() => {
+              createPortal(ConfigurationModal, {});
+            }}
+          >
+            <AiOutlineSetting className={"text-base"} />
+            {t<string>("postParser.action.configuration")}
+          </Button>
+          <Button
+            color={"success"}
+            isDisabled={tasks.length === 0}
+            size={"sm"}
+            variant={"flat"}
+            onPress={handleExport}
+          >
+            <AiOutlineDownload className={"text-base"} />
+            {t<string>("postParser.action.export")}
+          </Button>
+          <Button
+            color={"danger"}
+            isDisabled={tasks.length === 0}
+            size={"sm"}
+            variant={"light"}
+            onPress={async () => {
+              await BApi.postParser.deleteAllPostParserTasks();
+            }}
+          >
+            <AiOutlineDelete className={"text-base"} />
+            {t<string>("postParser.action.deleteAll")}
+          </Button>
+        </div>
+        <div className={"flex items-center gap-2"}>
+          <Checkbox
+            color={"secondary"}
+            isSelected={thirdPartyOptions.automaticallyParsingPosts}
+            size={"sm"}
+            onValueChange={async (v) => {
+              const r = await BApi.options.patchThirdPartyOptions({
+                automaticallyParsingPosts: v,
+              });
+
+              if (v && !r.code) {
+                await BApi.postParser.startAllPostParserTasks();
+              }
+            }}
+          >
+            {t<string>("postParser.label.automaticallyParsing")}
+          </Checkbox>
+          <Button
+            color={"success"}
+            size={"sm"}
+            variant={"light"}
+            onPress={() => {
+              createPortal(Modal, {
+                defaultVisible: true,
+                size: "xl",
+                title: t<string>("postParser.action.instructions"),
+                children: (
+                  <div>
+                    <Alert
+                      description={
+                        <div>
+                          <div>{t<string>("postParser.tip.aiRequired")}</div>
+                        </div>
+                      }
+                      title={t<string>("postParser.label.ai")}
+                    />
+                    <TampermonkeyInstallButton
+                      descriptions={[t<string>("thirdPartyIntegration.tip.soulPlusClick")]}
+                    />
+                  </div>
+                ),
+                footer: {
+                  actions: ["cancel"],
+                },
+              });
+            }}
+          >
+            <AiOutlineQuestionCircle className={"text-base"} />
+            {t<string>("postParser.action.instructions")}
+          </Button>
+        </div>
+      </div>
+      <div className={"mt-2"}>
+        <Table isStriped removeWrapper className={"break-all"}>
+          <TableHeader>
+            <TableColumn>{t<string>("postParser.table.id")}</TableColumn>
+            <TableColumn>{t<string>("postParser.table.target")}</TableColumn>
+            <TableColumn>{t<string>("postParser.table.results")}</TableColumn>
+            <TableColumn>{t<string>("common.label.operations")}</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {tasks.map((task) => {
+              const isParsed = (task.results && Object.keys(task.results).length > 0) || task.error;
+
+              return (
+                <TableRow key={task.id}>
+                  <TableCell>{task.id}</TableCell>
+                  <TableCell>
+                    <div className={"flex flex-col gap-1"}>
+                      <div className={"flex items-center gap-1"}>
+                        <ThirdPartyIcon thirdPartyId={ThirdPartyMap[task.source]} />
+                        {task.title && (
+                          <>
+                            <div>{task.title}</div>
+                            <Button
+                              isIconOnly
+                              className={"min-w-6 w-6 h-6"}
+                              size={"sm"}
+                              variant={"light"}
+                              onPress={() => {
+                                navigator.clipboard.writeText(task.title!);
+                                toast.success(t("postParser.result.copied"));
+                              }}
+                            >
+                              <AiOutlineCopy className={"text-sm"} />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                      <div>
+                        <Button
+                          color={"primary"}
+                          size={"sm"}
+                          variant={"light"}
+                          onPress={() => {
+                            BApi.gui.openUrlInDefaultBrowser({
+                              url: task.link,
+                            });
+                          }}
+                        >
+                          {task.link}
+                        </Button>
+                      </div>
+                      {task.targets && task.targets.length > 0 && (
+                        <div className={"flex gap-1 flex-wrap"}>
+                          {task.targets.map((target) => (
+                            <Chip key={target} size={"sm"} variant={"flat"}>
+                              {t<string>(`PostParseTarget.${PostParseTargetLabel[target]}`)}
+                            </Chip>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>{renderResultCell(task.results, task.targets, task.error)}</TableCell>
+                  <TableCell>
+                    <div className={"flex items-center gap-1"}>
+                      {isParsed && (
+                        <Button
+                          isIconOnly
+                          color={"warning"}
+                          size={"sm"}
+                          title={t<string>("postParser.action.reParse")}
+                          variant={"light"}
+                          onPress={async () => {
+                            await BApi.postParser.reParsePostParserTask(task.id);
+                            await BApi.postParser.startAllPostParserTasks();
+                          }}
+                        >
+                          <AiOutlineReload className={"text-base"} />
+                        </Button>
+                      )}
+                      <Button
+                        isIconOnly
+                        color={"danger"}
+                        size={"sm"}
+                        variant={"light"}
+                        onPress={async () => {
+                          await BApi.postParser.deletePostParserTask(task.id);
+                        }}
+                      >
+                        <AiOutlineDelete className={"text-base"} />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+};
+
+PostParserPage.displayName = "PostParserPage";
+
+export default PostParserPage;

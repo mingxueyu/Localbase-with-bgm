@@ -1,0 +1,568 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocalStorage } from "react-use";
+
+import "./index.scss";
+import { useTranslation } from "react-i18next";
+import {
+  AppstoreOutlined,
+  CloseCircleOutlined,
+  DisconnectOutlined,
+  FolderOpenOutlined,
+  LayoutOutlined,
+  LoadingOutlined,
+  PlayCircleOutlined,
+  ProfileOutlined,
+  QuestionCircleOutlined,
+  ReloadOutlined,
+  SettingOutlined,
+  WarningOutlined,
+} from "@ant-design/icons";
+import { MdCalendarMonth } from "react-icons/md";
+import { TiFlowChildren } from "react-icons/ti";
+import { TbColumns1, TbColumns2, TbColumns3 } from "react-icons/tb";
+import { MdTranslate } from "react-icons/md";
+
+import ChildrenModal from "../ChildrenModal";
+
+import BasicInfo from "./BasicInfo";
+import Properties from "./Properties";
+import MediaLibraryMappings from "./MediaLibraryMappings";
+import IntroductionSummary from "./IntroductionSummary";
+import ResourceProfiles from "./ResourceProfiles";
+import ResourceHierarchy from "./ResourceHierarchy";
+
+import ResourceCover from "@/components/Resource/components/ResourceCover";
+import DataCardAssociationPanel from "@/components/DataCardAssociationPanel";
+
+import type { Resource as ResourceModel } from "@/core/models/Resource";
+
+import {
+  Button,
+  ButtonGroup,
+  Chip,
+  Divider,
+  Listbox,
+  ListboxItem,
+  Modal,
+  Popover,
+  Spinner,
+  Tooltip,
+  toast,
+} from "@/components/bakaui";
+
+import type { DestroyableProps } from "@/components/bakaui/types";
+
+import BApi from "@/sdk/BApi";
+import { PropertyPool, ReservedProperty, ResourceAdditionalItem } from "@/sdk/constants";
+import { convertFromApiValue } from "@/components/StandardValue/helpers";
+import { useBakabaseContext } from "@/components/ContextProvider/BakabaseContextProvider";
+import PropertyValueScopePicker from "@/components/Resource/components/DetailModal/PropertyValueScopePicker";
+import PlayControl from "@/components/Resource/components/PlayControl";
+
+import type { PlayControlPortalProps } from "@/components/Resource/components/PlayControl";
+
+import CustomPropertySortModal from "@/components/CustomPropertySortModal";
+import AiTranslateModal from "@/components/Resource/components/DetailModal/AiTranslateModal";
+import ConflictResolutionModal from "@/components/Resource/components/DetailModal/ConflictResolutionModal";
+import ResourceDetailLayoutConfigModal from "@/components/ResourceDetailLayoutConfigModal";
+import {
+  MasonryViewer,
+  normalizeLayoutConfig,
+  type DetailLayoutConfig,
+  type SectionId,
+} from "@/components/ResourceDetailLayoutEditor";
+import { useUiOptionsStore } from "@/stores/options";
+
+type ColumnCount = 1 | 2 | 3;
+const PROPERTIES_COLUMNS_KEY = "bakabase:properties:columns";
+
+const PlayControlPortal = ({
+  status,
+  sources,
+  onPlaySource,
+  onNotFound,
+  triggerFsDiscovery,
+  fsDiscoveryStatus,
+}: PlayControlPortalProps) => {
+  const { t } = useTranslation();
+
+  React.useEffect(() => {
+    if (fsDiscoveryStatus === "idle") triggerFsDiscovery();
+  }, [fsDiscoveryStatus, triggerFsDiscovery]);
+
+  const mainSource = sources[0];
+
+  return (
+    <Tooltip content={t("common.action.play")}>
+      <Button
+        isIconOnly
+        color="primary"
+        isDisabled={status === "loading" || status === "idle"}
+        onPress={() =>
+          mainSource ? onPlaySource(mainSource.source) : onNotFound()
+        }
+      >
+        {status === "loading" || status === "idle" ? (
+          <LoadingOutlined spin className="text-lg" />
+        ) : status === "not-found" ? (
+          <QuestionCircleOutlined className="text-lg text-warning" />
+        ) : (
+          <PlayCircleOutlined className="text-lg" />
+        )}
+      </Button>
+    </Tooltip>
+  );
+};
+
+interface Props extends DestroyableProps {
+  id: number;
+  initialResource?: ResourceModel;
+  onRemoved?: () => void;
+}
+const DetailModal = ({ id, initialResource, onRemoved, ...props }: Props) => {
+  const { t } = useTranslation();
+  const { createPortal } = useBakabaseContext();
+  const [resource, setResource] = useState<ResourceModel | undefined>(initialResource);
+  const [loading, setLoading] = useState(!initialResource);
+  const uiOptions = useUiOptionsStore((state) => state.data);
+  const [columns, setColumns] = useLocalStorage<ColumnCount>(PROPERTIES_COLUMNS_KEY, 2);
+  const [refreshingCache, setRefreshingCache] = useState(false);
+  const [conflictCount, setConflictCount] = useState<number>(0);
+
+  const layoutConfig = useMemo<DetailLayoutConfig>(
+    () => normalizeLayoutConfig(uiOptions.resourceDetailLayout),
+    [uiOptions.resourceDetailLayout],
+  );
+
+  const loadConflictCount = async () => {
+    try {
+      const r = await BApi.resource.getResourceConflicts(id);
+
+      setConflictCount((r.data || []).length);
+    } catch {
+      setConflictCount(0);
+    }
+  };
+
+  const loadResource = async () => {
+    // @ts-ignore
+    const r = await BApi.resource.getResourcesByKeys({
+      ids: [id],
+      additionalItems: ResourceAdditionalItem.All,
+    });
+    const d = (r.data || [])?.[0] ?? {};
+
+    if (d.properties) {
+      Object.values(d.properties).forEach((a) => {
+        Object.values(a).forEach((b) => {
+          if (b.values) {
+            for (const v of b.values) {
+              v.bizValue = convertFromApiValue(v.bizValue, b.bizValueType!);
+              v.aliasAppliedBizValue = convertFromApiValue(v.aliasAppliedBizValue, b.bizValueType!);
+              v.value = convertFromApiValue(v.value, b.dbValueType!);
+            }
+          }
+        });
+      });
+    }
+    // @ts-ignore
+    setResource(d);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    // Always load full data, even if initialResource is provided
+    // initialResource may be a basic resource without complete properties
+    loadResource();
+    loadConflictCount();
+  }, []);
+
+  const hideTimeInfo = !!uiOptions.resource?.hideResourceTimeInfo;
+
+  const renderSection = useCallback(
+    (sectionId: SectionId): React.ReactNode => {
+      if (!resource) return null;
+      switch (sectionId) {
+        case "cover":
+          return (
+            <div
+              className="h-[400px] max-h-[400px] overflow-hidden rounded flex items-center justify-center border-1"
+              style={{ borderColor: "var(--bakaui-overlap-background)" }}
+            >
+              <ResourceCover resource={resource} showBiggerOnHover={false} />
+            </div>
+          );
+        case "name":
+          return (
+            <Properties
+              columns={1}
+              reload={loadResource}
+              resource={resource}
+              restrictedPropertyIds={[ReservedProperty.Name]}
+              restrictedPropertyPool={PropertyPool.Reserved}
+            />
+          );
+        case "rating":
+          return (
+            <Properties
+              hidePropertyName
+              propertyInnerDirection={"ver"}
+              reload={loadResource}
+              resource={resource}
+              restrictedPropertyIds={[ReservedProperty.Rating]}
+              restrictedPropertyPool={PropertyPool.Reserved}
+            />
+          );
+        case "actions":
+          return (
+            <div className="flex items-center justify-center">
+              <ButtonGroup size={"sm"}>
+                <PlayControl
+                  PortalComponent={PlayControlPortal}
+                  resource={resource}
+                />
+                <Tooltip content={t("common.action.openFolder")}>
+                  <Button
+                    isIconOnly
+                    color="default"
+                    variant="light"
+                    onPress={() => {
+                      BApi.resource.openResourceDirectory({ id: resource.id });
+                    }}
+                  >
+                    <FolderOpenOutlined className="text-lg" />
+                  </Button>
+                </Tooltip>
+                {resource.hasChildren && (
+                  <Tooltip content={t("common.action.viewChildren")}>
+                    <Button
+                      isIconOnly
+                      color="default"
+                      onPress={() => {
+                        createPortal(ChildrenModal, {
+                          resourceId: resource.id,
+                          resourceDisplayName: resource.displayName,
+                        });
+                      }}
+                    >
+                      <TiFlowChildren className="text-lg" />
+                    </Button>
+                  </Tooltip>
+                )}
+                {(resource.dataStates?.length ?? 0) > 0 && (
+                  <Tooltip content={t("resource.action.refreshCache.tooltip")}>
+                    <Button
+                      isIconOnly
+                      color="default"
+                      isDisabled={refreshingCache}
+                      variant="light"
+                      onPress={async () => {
+                        setRefreshingCache(true);
+                        try {
+                          const rsp = await BApi.cache.refreshResourceCache(resource.id);
+
+                          if (!rsp.code) {
+                            toast.success(t<string>("resource.action.refreshCache.success"));
+                            await loadResource();
+                          }
+                        } finally {
+                          setRefreshingCache(false);
+                        }
+                      }}
+                    >
+                      {refreshingCache ? (
+                        <LoadingOutlined spin className="text-lg" />
+                      ) : (
+                        <ReloadOutlined className="text-lg" />
+                      )}
+                    </Button>
+                  </Tooltip>
+                )}
+                <Tooltip
+                  content={
+                    hideTimeInfo ? t("common.action.showTimeInfo") : t("common.action.hideTimeInfo")
+                  }
+                >
+                  <Button
+                    isIconOnly
+                    className={hideTimeInfo ? "opacity-40" : undefined}
+                    color="default"
+                    variant={"light"}
+                    onPress={() => {
+                      BApi.options.patchUiOptions({
+                        ...uiOptions,
+                        resource: {
+                          ...uiOptions.resource,
+                          hideResourceTimeInfo: !hideTimeInfo,
+                        },
+                      });
+                    }}
+                  >
+                    <MdCalendarMonth className={"text-lg"} />
+                  </Button>
+                </Tooltip>
+              </ButtonGroup>
+            </div>
+          );
+        case "basicInfo":
+          return hideTimeInfo ? null : <BasicInfo resource={resource} />;
+        case "hierarchy":
+          return <ResourceHierarchy resource={resource} onReload={loadResource} />;
+        case "introduction":
+          return <IntroductionSummary resource={resource} onReload={loadResource} />;
+        case "playedAt":
+          return resource.playedAt ? (
+            <div
+              className={"grid gap-x-4 gap-y-1 items-center overflow-visible"}
+              style={{ gridTemplateColumns: "calc(120px) minmax(0, 1fr)" }}
+            >
+              <Chip
+                className={"text-right justify-self-end"}
+                color={"default"}
+                radius={"sm"}
+                size={"sm"}
+              >
+                {t<string>("resource.label.lastPlayedAt")}
+              </Chip>
+              <div className={"flex items-center gap-1"}>
+                {resource.playedAt}
+                <Tooltip content={t<string>("resource.action.markAsNotPlayed")}>
+                  <Button
+                    isIconOnly
+                    size={"sm"}
+                    variant={"light"}
+                    onPress={() => {
+                      BApi.resource.markResourceAsNotPlayed(resource.id).then((r) => {
+                        if (!r.code) loadResource();
+                      });
+                    }}
+                  >
+                    <CloseCircleOutlined className={"text-base opacity-60"} />
+                  </Button>
+                </Tooltip>
+              </div>
+            </div>
+          ) : null;
+        case "properties":
+          return (
+            <div className={"flex flex-col gap-1"}>
+              <Properties
+                columns={1}
+                reload={loadResource}
+                resource={resource}
+                restrictedPropertyIds={[ReservedProperty.Cover]}
+                restrictedPropertyPool={PropertyPool.Reserved}
+              />
+              <Properties
+                columns={columns}
+                noPropertyContent={
+                  <div className={"flex flex-col items-center gap-2 justify-center"}>
+                    <div className={"w-4/5"}>
+                      <DisconnectOutlined className={"text-base mr-1"} />
+                      {t<string>("resource.empty.noCustomPropertyBound")}
+                    </div>
+                  </div>
+                }
+                reload={loadResource}
+                resource={resource}
+                restrictedPropertyPool={PropertyPool.Custom}
+              />
+            </div>
+          );
+        case "relatedDataCards":
+          return (
+            <DataCardAssociationPanel
+              resourceId={resource.id}
+              onBeforeNavigateToSearch={props.onDestroyed}
+            />
+          );
+        case "mediaLibs":
+          return (
+            <MediaLibraryMappings
+              compact
+              resourceId={resource.id}
+              onMappingsChange={loadResource}
+            />
+          );
+        case "profiles":
+          return <ResourceProfiles compact resourceId={resource.id} />;
+        default:
+          return null;
+      }
+    },
+    [
+      resource,
+      hideTimeInfo,
+      columns,
+      uiOptions,
+      refreshingCache,
+      createPortal,
+      t,
+      props.onDestroyed,
+    ],
+  );
+
+  return (
+    <Modal
+      defaultVisible
+      classNames={{
+        base: "max-w-[var(--detail-modal-w)] max-h-[var(--detail-modal-h)] w-[var(--detail-modal-w)] h-[var(--detail-modal-h)]",
+      }}
+      footer={false}
+      size={"7xl"}
+      style={
+        {
+          "--detail-modal-w": `${layoutConfig.modalWidthPercent}vw`,
+          "--detail-modal-h": `${layoutConfig.modalHeightPercent}vh`,
+        } as React.CSSProperties
+      }
+      title={
+        <div className={"flex items-start justify-between gap-4 flex-wrap"}>
+          {/* Left side: Title (allow wrapping) */}
+          <div className="flex-shrink min-w-0 break-words">{resource?.displayName}</div>
+          {/* Right side: Conflict / AI translate / Settings */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            {resource && conflictCount > 0 && (
+              <Tooltip content={t("resource.conflict.tooltip", { count: conflictCount })}>
+                <Button
+                  isIconOnly
+                  color={"warning"}
+                  size={"sm"}
+                  variant={"light"}
+                  onPress={() => {
+                    createPortal(ConflictResolutionModal, {
+                      resourceId: resource.id,
+                      onResolved: () => {
+                        loadResource();
+                        loadConflictCount();
+                      },
+                    });
+                  }}
+                >
+                  <WarningOutlined className={"text-base"} />
+                  <span className="absolute -top-1 -right-1 bg-warning text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
+                    {conflictCount}
+                  </span>
+                </Button>
+              </Tooltip>
+            )}
+            {resource && (
+              <Tooltip content={t("resource.action.aiTranslate.tooltip")}>
+                <Button
+                  isIconOnly
+                  size={"sm"}
+                  variant={"light"}
+                  onPress={() => {
+                    createPortal(AiTranslateModal, {
+                      resourceId: resource.id,
+                      onTranslationApplied: loadResource,
+                    });
+                  }}
+                >
+                  <MdTranslate className={"text-base"} />
+                </Button>
+              </Tooltip>
+            )}
+            <Popover
+              shouldCloseOnBlur
+              placement={"left-start"}
+              trigger={
+                <Button isIconOnly size={"sm"} variant={"light"}>
+                  <SettingOutlined className={"text-base"} />
+                </Button>
+              }
+            >
+              <div className="flex flex-col gap-2 p-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-default-500">{t("resource.label.columns")}</span>
+                  <ButtonGroup size="sm">
+                    {[
+                      { col: 1 as const, icon: <TbColumns1 /> },
+                      { col: 2 as const, icon: <TbColumns2 /> },
+                      { col: 3 as const, icon: <TbColumns3 /> },
+                    ].map(({ col, icon }) => (
+                      <Button
+                        key={col}
+                        isIconOnly
+                        color={columns === col ? "primary" : "default"}
+                        variant={columns === col ? "solid" : "flat"}
+                        onPress={() => setColumns(col)}
+                      >
+                        {icon}
+                      </Button>
+                    ))}
+                  </ButtonGroup>
+                </div>
+                <Divider />
+                <Listbox
+                  aria-label="Actions"
+                  onAction={(key) => {
+                    switch (key) {
+                      case "AdjustPropertyScopePriority": {
+                        if (resource) {
+                          createPortal(PropertyValueScopePicker, { resource });
+                        }
+                        break;
+                      }
+                      case "SortPropertiesGlobally": {
+                        BApi.customProperty.getAllCustomProperties().then((r) => {
+                          const properties = (r.data || []).sort((a, b) => a.order - b.order);
+
+                          createPortal(CustomPropertySortModal, {
+                            properties,
+                            onSaved: loadResource,
+                          });
+                        });
+                        break;
+                      }
+                      case "AdjustDetailLayout": {
+                        createPortal(ResourceDetailLayoutConfigModal, {});
+                        break;
+                      }
+                    }
+                  }}
+                >
+                  <ListboxItem
+                    key="AdjustPropertyScopePriority"
+                    startContent={<AppstoreOutlined className={"text-small"} />}
+                  >
+                    {t<string>("resource.action.adjustPropertyScopePriority")}
+                  </ListboxItem>
+                  <ListboxItem
+                    key="SortPropertiesGlobally"
+                    startContent={<ProfileOutlined className={"text-small"} />}
+                  >
+                    {t<string>("resource.action.sortPropertiesGlobally")}
+                  </ListboxItem>
+                  <ListboxItem
+                    key="AdjustDetailLayout"
+                    startContent={<LayoutOutlined className={"text-small"} />}
+                  >
+                    {t<string>("resource.detailLayout.adjustLayout")}
+                  </ListboxItem>
+                </Listbox>
+              </div>
+            </Popover>
+          </div>
+        </div>
+      }
+      onDestroyed={props.onDestroyed}
+    >
+      {resource ? (
+        loading ? (
+          <div className="flex items-center justify-center h-full min-h-[200px]">
+            <Spinner label={t<string>("common.state.loadingProperties")} />
+          </div>
+        ) : (
+          <MasonryViewer config={layoutConfig} renderSection={renderSection} />
+        )
+      ) : null}
+    </Modal>
+  );
+};
+
+DetailModal.displayName = "DetailModal";
+
+export default DetailModal;

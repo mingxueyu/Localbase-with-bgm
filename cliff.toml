@@ -1,0 +1,54 @@
+[git]
+conventional_commits = true
+filter_unconventional = false
+topo_order = false
+protect_breaking_commits = true
+# Issue references are extracted in _release.yml using a keyword-gated regex
+# (fix/close/resolve + #N). Cliff's link_parsers blindly catches every '#N',
+# which causes false positives on free-text refs like "metric #4", so it is
+# intentionally not configured here.
+filter_commits = false
+
+commit_parsers = [
+  { message = ".*", group = "Changes" },
+]
+
+# [remote.github]
+# owner = "anobaka"
+# repo  = "Bakabase"
+# token = "GITHUB_TOKEN"
+
+[changelog]
+header = ""
+body = """
+{#- Output issues grouped by labels (from extra.labelGroups) -#}
+{%- if extra.labelGroups is defined -%}
+{%- for label in extra.labelOrder -%}
+{%- set group = extra.labelGroups[label] -%}
+{%- if group.issues | length > 0 %}
+### {{ group.emoji }} {{ group.title }}
+{% for issue in group.issues %}
+- [#{{ issue.number }}]({{ issue.url }}) {{ issue.title }}
+{%- endfor %}
+{% endif -%}
+{%- endfor -%}
+{%- endif -%}
+
+{#- Fallback: show commits without linked issues -#}
+{%- set orphan_commits = [] -%}
+{%- for commit in commits -%}
+{%- if commit.extra is not defined or commit.extra.issues is not defined or commit.extra.issues | length == 0 -%}
+{%- set_global orphan_commits = orphan_commits | concat(with=[commit]) -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if orphan_commits | length > 0 %}
+### 📝 Other Changes / 其他变更
+{% for commit in orphan_commits %}
+- {{ commit.message | split(pat="\n") | first | upper_first }} ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/anobaka/Bakabase/commit/{{ commit.id }}))
+{%- endfor %}
+{% endif %}
+
+
+"""
+footer = ""
+trim = false

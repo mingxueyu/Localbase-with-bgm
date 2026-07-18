@@ -1,0 +1,282 @@
+"use client";
+import type { AppNotificationMessageViewModel } from "@/core/models/AppNotification";
+
+import { useEffect, useRef } from "react";
+import { HubConnectionBuilder, HubConnectionState, LogLevel } from "@microsoft/signalr";
+import delay from "delay";
+import { v4 as uuidv4 } from "uuid";
+
+import { toast } from "../bakaui";
+
+import { buildLogger } from "@/components/utils";
+import envConfig from "@/config/env";
+
+// 导入所有需要的 zustand store
+import { useDownloadTasksStore } from "@/stores/downloadTasks";
+import { useDependentComponentContextsStore } from "@/stores/dependentComponentContexts";
+import { useFileMovingProgressesStore } from "@/stores/fileMovingProgresses";
+import { useAppContextStore } from "@/stores/appContext";
+import { useBulkModificationInternalsStore } from "@/stores/bulkModificationInternals";
+import { useBTasksStore } from "@/stores/bTasks";
+import { usePostParserTasksStore } from "@/stores/postParserTasks";
+import { useIwFsEntryChangeEventsStore } from "@/stores/iwFsEntryChangeEvents";
+import { useAppUpdaterStateStore } from "@/stores/appUpdaterState";
+import { useThirdPartyRequestStatisticsStore } from "@/stores/thirdPartyRequestStatistics";
+import { optionsStores } from "@/stores/options";
+import { usePathMarksStore } from "@/stores/pathMarks";
+import { useNotificationsStore, type NotificationViewModel } from "@/stores/notifications";
+import { resourceChangedChannel } from "@/services/ResourceChangedChannel";
+
+const hubEndpoint = `${envConfig.apiEndpoint}/hub/ui`;
+
+export const UIHubConnection = () => {
+  // 只初始化一次
+  const connRef = useRef<any>(null);
+  const logRef = useRef(buildLogger(`UIHubConnection:${uuidv4()}`));
+  const log = logRef.current;
+  const isRunningRef = useRef(true);
+
+  useEffect(() => {
+    const conn = new HubConnectionBuilder()
+      .withUrl(hubEndpoint)
+      .configureLogging(LogLevel.Information)
+      .build();
+
+    // 事件绑定
+    conn.on("GetData", (key, data) => {
+      log("GetData", key, data);
+      switch (key) {
+        case "DownloadTask":
+          useDownloadTasksStore.getState().setTasks(data);
+          break;
+        case "DependentComponentContext":
+          useDependentComponentContextsStore.getState().setContexts(data);
+          break;
+        case "FileMovingProgress":
+          useFileMovingProgressesStore.getState().setProgresses(data);
+          break;
+        case "AppContext":
+          useAppContextStore.getState().update(data);
+          break;
+        case "BulkModificationInternals":
+          useBulkModificationInternalsStore.getState().update(data);
+          break;
+        case "BTask":
+          useBTasksStore.getState().setTasks(data);
+          break;
+        case "PostParserTask":
+          usePostParserTasksStore.getState().setTasks(data);
+          break;
+        case "ThirdPartyRequestStatistics":
+          useThirdPartyRequestStatisticsStore.getState().setStatistics(data);
+          break;
+      }
+    });
+
+    conn.on("GetIncrementalData", (key, data) => {
+      log("GetIncrementalData", key, data);
+      switch (key) {
+        case "DownloadTask":
+          useDownloadTasksStore.getState().updateTask(data);
+          break;
+        case "DependentComponentContext":
+          useDependentComponentContextsStore.getState().updateContext(data);
+          break;
+        case "FileMovingProgress":
+          useFileMovingProgressesStore.getState().updateProgress(data);
+          break;
+        case "BTask":
+          useBTasksStore.getState().updateTask(data);
+          break;
+        case "PostParserTask":
+          usePostParserTasksStore.getState().updateTask(data);
+          break;
+        case "PathMark":
+          usePathMarksStore.getState().updateMark(data);
+          break;
+        case "Resource":
+          // Backend announced these resource ids changed (e.g. cache rebuilt).
+          // Fan out to the active resource list, which reloads just the ones it shows.
+          resourceChangedChannel.publish(data as number[]);
+          break;
+      }
+    });
+
+    conn.on("DeleteData", (key, id) => {
+      if (key === "PostParserTask") {
+        usePostParserTasksStore.getState().deleteTask(id);
+      }
+    });
+    conn.on("DeleteAllData", (key) => {
+      if (key === "PostParserTask") {
+        usePostParserTasksStore.getState().deleteAll();
+      }
+    });
+
+    conn.on("GetResponse", (rsp) => {
+      if (rsp.code == 0) {
+        toast.success("Success");
+      } else {
+        toast.danger(`[${rsp.code}]${rsp.message}`);
+      }
+    });
+
+    conn.on("IwFsEntriesChange", (events) => {
+      useIwFsEntryChangeEventsStore.getState().addRange(events);
+    });
+
+    conn.on("OptionsChanged", (name, options) => {
+      // Humanizer's Camelize() lowercases only the first char, producing
+      // incorrect camelCase for names with consecutive uppercase letters
+      // (e.g. "DLsiteOptions" → "dLsiteOptions" instead of "dlsiteOptions").
+      const nameLower = name.toLowerCase();
+      const nameFixMap: Record<string, string> = {
+        uioptions: "uiOptions",
+        uistyleoptions: "uiStyleOptions",
+        dlsiteoptions: "dlsiteOptions",
+      };
+
+      if (nameFixMap[nameLower]) name = nameFixMap[nameLower];
+      log("options changed", name, options);
+      const store = optionsStores[name as keyof typeof optionsStores];
+
+      if (store) {
+        store.getState().update(options);
+      }
+    });
+
+    conn.on("GetAppUpdaterState", (state) => {
+      useAppUpdaterStateStore.getState().update(state);
+    });
+
+    conn.on("UpdateThirdPartyRequestStatistics", (statistics) => {
+      useThirdPartyRequestStatisticsStore.getState().updateStatistics(statistics);
+    });
+
+    conn.on("RelocationPending", (payload: any) => {
+      log("RelocationPending", payload);
+      // Lazy-import the store to avoid pulling React modules into the hub init path
+      // when the user hasn't visited any page that uses this state yet.
+      import("@/stores/relocationPending").then(({ useRelocationPendingStore }) => {
+        useRelocationPendingStore.getState().set(payload);
+      });
+    });
+
+    conn.on("LegacyInstallAppDataDetected", (payload: any) => {
+      log("LegacyInstallAppDataDetected", payload);
+      import("@/stores/legacyInstallNotice").then(({ useLegacyInstallNoticeStore }) => {
+        useLegacyInstallNoticeStore.getState().set(payload);
+      });
+    });
+
+    conn.on("OnPersistentNotification", (notification: NotificationViewModel) => {
+      log("OnPersistentNotification", notification);
+
+      useNotificationsStore.getState().appendIncoming(notification);
+
+      // Title and body go into their own slots — stuffing them into title with "\n"
+      // doesn't render as a line break and forces all the text through the title
+      // column, which looked squeezed. Widen the toast container too so longer
+      // titles / bodies don't wrap awkwardly in HeroUI's default ~320px width.
+      const props = {
+        title: notification.title,
+        description: notification.body ?? undefined,
+        timeout: 5000,
+        placement: "bottom-right",
+        classNames: { base: "max-w-md min-w-0 w-auto" },
+      };
+
+      switch (notification.severity) {
+        case 0:
+          toast.default(props);
+          break;
+        case 1:
+          toast.success(props);
+          break;
+        case 2:
+          toast.warning(props);
+          break;
+        case 3:
+          toast.danger(props);
+          break;
+        default:
+          toast.default(props);
+      }
+    });
+
+    conn.on("OnNotification", (notification: AppNotificationMessageViewModel) => {
+      log("OnNotification", notification);
+
+      const message = notification.message
+        ? `${notification.title}\n${notification.message}`
+        : notification.title;
+
+      const duration =
+        notification.behavior === 0 // AutoDismiss
+          ? notification.durationMs || 5000
+          : 0; // 0 means persistent
+
+      const props = { title: message, timeout: duration, placement: "bottom-right" };
+
+      // Map severity to toast method
+      switch (notification.severity) {
+        case 0: // Info
+          toast.default(props);
+          break;
+        case 1: // Success
+          toast.success(props);
+          break;
+        case 2: // Warning
+          toast.warning(props);
+          break;
+        case 3: // Error
+          toast.danger(props);
+          break;
+        default:
+          toast.default(props);
+      }
+    });
+
+    async function onConnected() {
+      log("connected");
+      await conn.send("GetInitialData");
+    }
+
+    // 监听连接关闭事件
+    conn.onclose(async () => {
+      log("connection closed, attempting to reconnect...");
+    });
+
+    // 后台守护循环 - 每5秒检查一次连接状态
+    const guardLoop = async () => {
+      while (isRunningRef.current) {
+        try {
+          if (conn.state === HubConnectionState.Disconnected) {
+            log("connection disconnected, attempting to connect...");
+            try {
+              await conn.start();
+              await onConnected();
+            } catch (err) {
+              log("start failed:", err);
+            }
+          }
+        } catch (err) {
+          log("guard loop error:", err);
+        } finally {
+          await delay(5000);
+        }
+      }
+    };
+
+    guardLoop();
+
+    connRef.current = conn;
+
+    return () => {
+      isRunningRef.current = false;
+      conn.stop();
+    };
+  }, []);
+
+  return null;
+};

@@ -1,0 +1,713 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Enhancer_Bakabase_Description" xml:space="preserve">
+    <value>Analyze a filename similar to [(20)191202][Publisher1(Publisher2,Publisher3),Publisher4(Publisher5),Publisher6]Title Part 2(Original)[CN]</value>
+  </data>
+  <data name="Enhancer_Bakabase_Name" xml:space="preserve">
+    <value>Bakabase</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Language_Description" xml:space="preserve">
+    <value>Main language of the resource</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Language_Name" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Name_Description" xml:space="preserve">
+    <value>Name of the resource</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Name_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Originals_Description" xml:space="preserve">
+    <value>Original works of the resource</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Publisher_Description" xml:space="preserve">
+    <value>Publishers of the resource</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Publisher_Name" xml:space="preserve">
+    <value>Publisher(s)</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_ReleaseDt_Description" xml:space="preserve">
+    <value>Release date of the resource</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_ReleaseDt_Name" xml:space="preserve">
+    <value>Release date</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeName_Description" xml:space="preserve">
+    <value>Volume name of the resource, such as 'episode 1'</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeName_Name" xml:space="preserve">
+    <value>Volume name</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeTitle_Description" xml:space="preserve">
+    <value>Volume title of the resource, such as 'The beginning of the story'</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeTitle_Name" xml:space="preserve">
+    <value>Volume title</value>
+  </data>
+  <data name="Enhancer_ExHentai_Name" xml:space="preserve">
+    <value>ExHentai</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Name_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Cover_Name" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Tags_Name" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Rating_Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Introduction_Name" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="Enhancer_ExHentai_Description" xml:space="preserve">
+    <value>1. You must first set the ExHentai cookie in the system settings.
+2. The first resource from the search results will be used as the target resource.
+3. You can also specify which tags to exclude.</value>
+  </data>
+  <data name="Enhancer_Bangumi_Name" xml:space="preserve">
+    <value>Bangumi</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Name_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Tags_Name" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Introduction_Name" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Rating_Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_OtherPropertiesInLeftPanel_Name" xml:space="preserve">
+    <value>Other properties in left panel</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Cover_Name" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Originals_Name" xml:space="preserve">
+    <value>Originals</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Cover_Name" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Rating_Description" xml:space="preserve">
+    <value>0~10, Will be scaled correspoding the range of target rating property</value>
+  </data>
+  <data name="Enhancer_DLsite_Name" xml:space="preserve">
+    <value>DLsite</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Name_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Cover_Name" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_PropertiesOnTheRightSideOfCover_Name" xml:space="preserve">
+    <value>Properties on the right side of cover</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Introduction_Name" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Rating_Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Enhancer_Regex_Name" xml:space="preserve">
+    <value>Regex expression</value>
+  </data>
+  <data name="Enhancer_Regex_Target_CaptureGroups_Name" xml:space="preserve">
+    <value>Capture groups</value>
+  </data>
+  <data name="Enhancer_Regex_Description" xml:space="preserve">
+    <value>Extract information from file or folder name of each resource. Before you enable this enhancer, you must configure the regular expression on the configuration page.</value>
+  </data>
+  <data name="Enhancer_Regex_Target_CaptureGroups_Description" xml:space="preserve">
+    <value>You must first configure the correct capture groups on the configuration page, and then enter the group names here, otherwise the enhancement will not take effect.</value>
+  </data>
+  <data name="Enhancer_Kodi_Name" xml:space="preserve">
+    <value>Kodi</value>
+  </data>
+  <data name="Enhancer_Kodi_Description" xml:space="preserve">
+    <value>Extract information from Kodi NFO files. This enhancer will look for .nfo files in the same directory as the resource and parse their XML content to extract metadata.</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Title_Name" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_OriginalTitle_Name" xml:space="preserve">
+    <value>Original Title</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_SortTitle_Name" xml:space="preserve">
+    <value>Sort Title</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ShowTitle_Name" xml:space="preserve">
+    <value>Show Title</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Outline_Name" xml:space="preserve">
+    <value>Outline</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Plot_Name" xml:space="preserve">
+    <value>Plot</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Tagline_Name" xml:space="preserve">
+    <value>Tagline</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Runtime_Name" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Mpaa_Name" xml:space="preserve">
+    <value>MPAA Rating</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_PlayCount_Name" xml:space="preserve">
+    <value>Play Count</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_LastPlayed_Name" xml:space="preserve">
+    <value>Last Played</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Id_Name" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Genres_Name" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Countries_Name" xml:space="preserve">
+    <value>Countries</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Tags_Name" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Director_Name" xml:space="preserve">
+    <value>Director</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Premiered_Name" xml:space="preserve">
+    <value>Premiered</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Year_Name" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Status_Name" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Studio_Name" xml:space="preserve">
+    <value>Studio</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Trailer_Name" xml:space="preserve">
+    <value>Trailer</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Season_Name" xml:space="preserve">
+    <value>Season</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Episode_Name" xml:space="preserve">
+    <value>Episode</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Genre_Name" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_UserRating_Name" xml:space="preserve">
+    <value>User Rating</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Thumbs_Name" xml:space="preserve">
+    <value>Thumbnails</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_FanartThumbs_Name" xml:space="preserve">
+    <value>Fanart Thumbnails</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Actors_Name" xml:space="preserve">
+    <value>Actors</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Artist_Name" xml:space="preserve">
+    <value>Artist</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Album_Name" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_MusicVideo_Name" xml:space="preserve">
+    <value>Music Video</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Episodes_Name" xml:space="preserve">
+    <value>Episodes</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Directors_Name" xml:space="preserve">
+    <value>Directors</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Track_Name" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Style_Name" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Mood_Name" xml:space="preserve">
+    <value>Mood</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Themes_Name" xml:space="preserve">
+    <value>Themes</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Compilation_Name" xml:space="preserve">
+    <value>Compilation</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_BoxSet_Name" xml:space="preserve">
+    <value>Box Set</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Review_Name" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Type_Name" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ReleaseStatus_Name" xml:space="preserve">
+    <value>Release Status</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>Release Date</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_OriginalReleaseDate_Name" xml:space="preserve">
+    <value>Original Release Date</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Label_Name" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Duration_Name" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Path_Name" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Votes_Name" xml:space="preserve">
+    <value>Votes</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ReleaseType_Name" xml:space="preserve">
+    <value>Release Type</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Rating_Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_SortName_Name" xml:space="preserve">
+    <value>Sort Name</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Gender_Name" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Disambiguation_Name" xml:space="preserve">
+    <value>Disambiguation</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Styles_Name" xml:space="preserve">
+    <value>Styles</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Moods_Name" xml:space="preserve">
+    <value>Moods</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_YearsActive_Name" xml:space="preserve">
+    <value>Years Active</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Born_Name" xml:space="preserve">
+    <value>Born</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Formed_Name" xml:space="preserve">
+    <value>Formed</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Biography_Name" xml:space="preserve">
+    <value>Biography</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Died_Name" xml:space="preserve">
+    <value>Died</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Disbanded_Name" xml:space="preserve">
+    <value>Disbanded</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_AlbumArtistCredits_Name" xml:space="preserve">
+    <value>Album Artist Credits</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_VideoAssetTitle_Name" xml:space="preserve">
+    <value>Video Asset Title</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_VideoAssetId_Name" xml:space="preserve">
+    <value>Video Asset ID</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_VideoAssetType_Name" xml:space="preserve">
+    <value>Video Asset Type</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_HasVideoVersions_Name" xml:space="preserve">
+    <value>Has Video Versions</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_HasVideoExtras_Name" xml:space="preserve">
+    <value>Has Video Extras</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_IsDefaultVideoVersion_Name" xml:space="preserve">
+    <value>Is Default Video Version</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Credits_Name" xml:space="preserve">
+    <value>Credits</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_DisplaySeason_Name" xml:space="preserve">
+    <value>Display Season</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_DisplayEpisode_Name" xml:space="preserve">
+    <value>Display Episode</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Code_Name" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Aired_Name" xml:space="preserve">
+    <value>Aired</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_DateAdded_Name" xml:space="preserve">
+    <value>Date Added</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Top250_Name" xml:space="preserve">
+    <value>Top 250</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_UniqueIds_Name" xml:space="preserve">
+    <value>Unique IDs</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_NamedSeasons_Name" xml:space="preserve">
+    <value>Named Seasons</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Set_Name" xml:space="preserve">
+    <value>Set</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Resume_Name" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Ratings_Name" xml:space="preserve">
+    <value>Ratings</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyIdIsNullButPropertyTypeIsNot" xml:space="preserve">
+    <value>Property id is null but property type [{0}] is not null, please reset property for target [{1}]</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyTypeIsNotSupported" xml:space="preserve">
+    <value>Property type [{0}] is not supported</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyTypeIsNullButPropertyIdIsNot" xml:space="preserve">
+    <value>Property type is null but property id [{0}] is not null, please reset property for target [{1}]</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyIdIsNotFoundInReservedResourceProperties" xml:space="preserve">
+    <value>Property id [{0}] is not found in reserved properties</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyIdIsNotFoundInCustomResourceProperties" xml:space="preserve">
+    <value>Property id [{0}] is not found in custom properties</value>
+  </data>
+  <data name="Enhancer_DeletingEnhancementRecords" xml:space="preserve">
+    <value>Deleting {0} enhancement records</value>
+  </data>
+  <data name="Enhancer_ReApplyingEnhancements" xml:space="preserve">
+    <value>ReApplying {0} enhancements</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Rating_Description" xml:space="preserve">
+    <value>0~5</value>
+  </data>
+  <data name="Enhancer_Tmdb_Name" xml:space="preserve">
+    <value>TMDB</value>
+  </data>
+  <data name="Enhancer_Tmdb_Description" xml:space="preserve">
+    <value>Fetch movie and TV show metadata from The Movie Database (TMDB). This enhancer searches for movies by filename and downloads poster/backdrop images along with detailed information.</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Title_Name" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_OriginalTitle_Name" xml:space="preserve">
+    <value>Original Title</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Overview_Name" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Rating_Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_VoteCount_Name" xml:space="preserve">
+    <value>Vote Count</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>Release Date</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Runtime_Name" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Genres_Name" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_ProductionCountries_Name" xml:space="preserve">
+    <value>Production Countries</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_SpokenLanguages_Name" xml:space="preserve">
+    <value>Spoken Languages</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Status_Name" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Tagline_Name" xml:space="preserve">
+    <value>Tagline</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Budget_Name" xml:space="preserve">
+    <value>Budget</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Revenue_Name" xml:space="preserve">
+    <value>Revenue</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Cover_Name" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Backdrop_Name" xml:space="preserve">
+    <value>Backdrop</value>
+  </data>
+  <data name="Enhancer_Av_Name" xml:space="preserve">
+    <value>AV</value>
+  </data>
+  <data name="Enhancer_Av_Description" xml:space="preserve">
+    <value>Fetch adult video metadata from multiple sources. Searches by video number and downloads cover/poster images along with details.</value>
+  </data>
+  <data name="Enhancer_Av_Target_Number_Name" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="Enhancer_Av_Target_Title_Name" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Enhancer_Av_Target_OriginalTitle_Name" xml:space="preserve">
+    <value>Original Title</value>
+  </data>
+  <data name="Enhancer_Av_Target_Actor_Name" xml:space="preserve">
+    <value>Actor(s)</value>
+  </data>
+  <data name="Enhancer_Av_Target_Tags_Name" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Enhancer_Av_Target_Release_Name" xml:space="preserve">
+    <value>Release Date</value>
+  </data>
+  <data name="Enhancer_Av_Target_Year_Name" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Enhancer_Av_Target_Studio_Name" xml:space="preserve">
+    <value>Studio</value>
+  </data>
+  <data name="Enhancer_Av_Target_Publisher_Name" xml:space="preserve">
+    <value>Publisher(s)</value>
+  </data>
+  <data name="Enhancer_Av_Target_Series_Name" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="Enhancer_Av_Target_Runtime_Name" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Enhancer_Av_Target_Director_Name" xml:space="preserve">
+    <value>Director(s)</value>
+  </data>
+  <data name="Enhancer_Av_Target_Source_Name" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Enhancer_Av_Target_Cover_Name" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Enhancer_Av_Target_Poster_Name" xml:space="preserve">
+    <value>Poster</value>
+  </data>
+  <data name="Enhancer_Av_Target_Website_Name" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="Enhancer_Av_Target_Mosaic_Name" xml:space="preserve">
+    <value>Mosaic</value>
+  </data>
+  <data name="Enhancer_Av_Target_Introduction_Name" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="Enhancer_AI_Name" xml:space="preserve">
+    <value>AI</value>
+  </data>
+  <data name="Enhancer_AI_Description" xml:space="preserve">
+    <value>Use AI/LLM to analyze file names and paths, and automatically extract metadata such as title, tags, series, and release date. Requires an LLM provider to be configured.</value>
+  </data>
+  <data name="Enhancer_AI_Target_Name_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Enhancer_AI_Target_Tags_Name" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Enhancer_AI_Target_Introduction_Name" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="Enhancer_AI_Target_Rating_Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Enhancer_AI_Target_Series_Name" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="Enhancer_AI_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>Release Date</value>
+  </data>
+  <data name="Enhancer_AI_Target_Properties_Name" xml:space="preserve">
+    <value>Custom Properties</value>
+  </data>
+  <data name="Enhance" xml:space="preserve">
+    <value>Enhance</value>
+  </data>
+  <data name="Enhancer_KeywordPropertyIsEmpty" xml:space="preserve">
+    <value>Keyword property has been set to [{0}]{1} from scope [{2}] but got empty value, use file/folder name as fallback</value>
+  </data>
+  <data name="Enhancer_KeywordIsEmpty" xml:space="preserve">
+    <value>Keyword is empty, skipping enhancement for this resource</value>
+  </data>
+  <data name="Enhancer_UsePropertyAsKeyword" xml:space="preserve">
+    <value>Use property [{0}]{1} from scope [{2}] as keyword</value>
+  </data>
+  <data name="Enhancer_UseFilenameAsKeyword" xml:space="preserve">
+    <value>Use filename [{0}] as keyword</value>
+  </data>
+  <data name="Enhancer_KeywordPretreatStatus" xml:space="preserve">
+    <value>Keyword pretreat status: {0}</value>
+  </data>
+  <data name="Enhancer_KeywordAfterPretreatment" xml:space="preserve">
+    <value>Keyword after pretreatment: {0}</value>
+  </data>
+  <data name="Enhancer_Steam_Name" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Enhancer_Steam_Description" xml:space="preserve">
+    <value>Fetch game metadata from Steam Store.</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Name_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Description_Name" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Developer_Name" xml:space="preserve">
+    <value>Developer</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Publisher_Name" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="Enhancer_Steam_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>Release Date</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Genre_Name" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Category_Name" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Enhancer_Steam_Target_MetacriticScore_Name" xml:space="preserve">
+    <value>Metacritic Score</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Cover_Name" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+</root>

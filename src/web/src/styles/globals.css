@@ -1,0 +1,129 @@
+/* ===== 主题变量（dark/light） ===== */
+@import './global.dark.css';
+@import './global.light.css';
+
+/* ===== fusion design 覆盖 ===== */
+@import './global.fusion.design.overrides.css';
+
+/* ===== reactour 覆盖 ===== */
+@import './global.reactour.overrides.css';
+
+/* ===== react-menu 基础样式 + HeroUI-style 覆盖 ===== */
+@import '@szhsin/react-menu/dist/index.css';
+@import '@szhsin/react-menu/dist/transitions/slide.css';
+@import './global.react-menu.overrides.css';
+
+@import "tailwindcss";
+
+@config "../../tailwind.config.js";
+
+/* @tailwind base;
+@tailwind components;
+@tailwind utilities; */
+
+@font-face {
+  font-family: 'Artypa-Regular';
+  src: url('../assets/Artypa-Regular.woff') format('woff');
+}
+
+html,
+body {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  user-select: none;
+  --scrollbar-size: 4px;
+  --path-separator-color: #ff8400;
+  font-family: Microsoft YaHei UI,  Arial, sans-serif;
+}
+
+/* Global scrollbar styling */
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--theme-scrollbar-track-background);
+  border-radius: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-scrollbar-thumb-background);
+  border-radius: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-scrollbar-thumb-hover-background);
+}
+
+/* Firefox scrollbar */
+/* * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-scrollbar-thumb-background) var(--theme-scrollbar-track-background);
+} */
+
+*,
+*:focus,
+*:hover {
+  outline: none;
+}
+
+.ReactCollapse--collapse {
+  transition: height 500ms;
+}
+
+pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* ===== bakaui 组件变量 ===== */
+@import '../components/bakaui/index.css';
+@import '../components/bakaui/index.dark.css';
+@import '../components/bakaui/index.light.css';
+
+/* ===== react-sortable-hoc helper styles ===== */
+.sortable-playlist-item-helper {
+  z-index: 9999 !important;
+  opacity: 0.9 !important;
+  background-color: var(--theme-body-background) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid var(--theme-border-color) !important;
+  pointer-events: none !important;
+}
+
+/* ===== HeroUI Toast bug workaround =====
+ * Toast container remains in DOM after dismiss with pointer-events: all,
+ * blocking clicks on elements beneath it.
+ * See: https://github.com/heroui-inc/heroui/issues/5340
+ *      https://github.com/heroui-inc/heroui/issues/5549
+ */
+div[data-react-aria-top-layer][role="region"],
+div[data-react-aria-top-layer][role="region"] > div[data-placement] {
+  pointer-events: none !important;
+}
+
+div[data-react-aria-top-layer][role="region"] [data-toast="true"]:not([data-toast-exiting="true"]),
+div[data-react-aria-top-layer][role="region"] [data-toast="true"]:not([data-toast-exiting="true"]) * {
+  pointer-events: auto !important;
+}
+
+/* HeroUI Toast: the base slot ships a fixed `sm:w-[356px]`, so long text never
+ * widens the toast. `width: auto` is not enough because the toast base is a
+ * normal-flow block — `auto` makes it fill its containing block instead of
+ * shrinking to its content. `fit-content` makes it shrink-wrap the content and
+ * grow with it, bounded by a comfortable min (so short toasts keep their size)
+ * and a max (so it never gets unwieldy). */
+div[data-toast="true"] {
+  width: fit-content !important;
+  min-width: min(356px, 90vw);
+  max-width: min(90vw, 560px) !important;
+}
+
+div[data-toast="true"] [data-slot="title"],
+div[data-toast="true"] [data-slot="description"] {
+  overflow-wrap: anywhere;
+}
+
+/* ===== END icejs 样式迁移 ===== */

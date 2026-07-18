@@ -1,0 +1,714 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Enhancer_Bakabase_Description" xml:space="preserve">
+    <value>解析类似"[(20)191202][作者1(作者2,作者3),作者4(作者5),作者6]标题 第2话 召唤神龙(原作1、原作2)[CN]"格式的文件名</value>
+  </data>
+  <data name="Enhancer_Bakabase_Name" xml:space="preserve">
+    <value>Bakabase</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Language_Description" xml:space="preserve">
+    <value>资源的主要语言</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Language_Name" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Name_Description" xml:space="preserve">
+    <value>资源名称</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Name_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Originals_Description" xml:space="preserve">
+    <value>资源涉及的原作</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Publisher_Description" xml:space="preserve">
+    <value>资源的作者列表</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Publisher_Name" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_ReleaseDt_Description" xml:space="preserve">
+    <value>资源发布时间</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_ReleaseDt_Name" xml:space="preserve">
+    <value>发行日期</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeName_Description" xml:space="preserve">
+    <value>资源的期数名称，如：第2话</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeName_Name" xml:space="preserve">
+    <value>期数名称</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeTitle_Description" xml:space="preserve">
+    <value>资源的期数标题，如：召唤神龙</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_VolumeTitle_Name" xml:space="preserve">
+    <value>期数标题</value>
+  </data>
+  <data name="Enhancer_ExHentai_Name" xml:space="preserve">
+    <value>ExHentai</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Name_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Cover_Name" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Tags_Name" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Rating_Name" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Introduction_Name" xml:space="preserve">
+    <value>介绍</value>
+  </data>
+  <data name="Enhancer_ExHentai_Description" xml:space="preserve">
+    <value>1. 必须先在系统设置里设置ExHentai的Cookie
+2. 会使用搜索结果的第一个资源作为目标资源
+3. 您也可以设置需要排除哪些标签</value>
+  </data>
+  <data name="Enhancer_Bangumi_Name" xml:space="preserve">
+    <value>Bangumi</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Name_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Tags_Name" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Introduction_Name" xml:space="preserve">
+    <value>介绍</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Rating_Name" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_OtherPropertiesInLeftPanel_Name" xml:space="preserve">
+    <value>左边栏其他属性</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Cover_Name" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Originals_Name" xml:space="preserve">
+    <value>原作</value>
+  </data>
+  <data name="Enhancer_Bakabase_Target_Cover_Name" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Enhancer_Bangumi_Target_Rating_Description" xml:space="preserve">
+    <value>0~10, 将会随着目标属性的评分范围缩放</value>
+  </data>
+  <data name="Enhancer_DLsite_Name" xml:space="preserve">
+    <value>DLsite</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Name_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Cover_Name" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_PropertiesOnTheRightSideOfCover_Name" xml:space="preserve">
+    <value>封面右侧属性</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Introduction_Name" xml:space="preserve">
+    <value>介绍</value>
+  </data>
+  <data name="Enhancer_DLsite_Target_Rating_Name" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Enhancer_Regex_Name" xml:space="preserve">
+    <value>正则表达式</value>
+  </data>
+  <data name="Enhancer_Regex_Target_CaptureGroups_Name" xml:space="preserve">
+    <value>捕获组</value>
+  </data>
+  <data name="Enhancer_Regex_Description" xml:space="preserve">
+    <value>通过文件(夹)名提取信息。在您启用本增强器之前，您必须先在配置页面配置正则表达式。</value>
+  </data>
+  <data name="Enhancer_Regex_Target_CaptureGroups_Description" xml:space="preserve">
+    <value>您必须先在配置页面配置正确的捕获组，然后在这里填入组名，否则增强将不会生效。
+捕获组默认使用多选类型存储，您可以将其保存至其他属性，转换规则可以参考自定义属性值的转换规则。</value>
+  </data>
+  <data name="Enhancer_Kodi_Name" xml:space="preserve">
+    <value>Kodi</value>
+  </data>
+  <data name="Enhancer_Kodi_Description" xml:space="preserve">
+    <value>从Kodi NFO文件中提取信息。此增强器会在资源所在目录中查找.nfo文件并解析其XML内容以提取元数据。</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Title_Name" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_OriginalTitle_Name" xml:space="preserve">
+    <value>原始标题</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_SortTitle_Name" xml:space="preserve">
+    <value>排序标题</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ShowTitle_Name" xml:space="preserve">
+    <value>剧集标题</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Outline_Name" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Plot_Name" xml:space="preserve">
+    <value>剧情</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Tagline_Name" xml:space="preserve">
+    <value>标语</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Runtime_Name" xml:space="preserve">
+    <value>时长</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Mpaa_Name" xml:space="preserve">
+    <value>分级</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_PlayCount_Name" xml:space="preserve">
+    <value>播放次数</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_LastPlayed_Name" xml:space="preserve">
+    <value>最后播放</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Id_Name" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Genres_Name" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Countries_Name" xml:space="preserve">
+    <value>国家</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Tags_Name" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Director_Name" xml:space="preserve">
+    <value>导演</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Premiered_Name" xml:space="preserve">
+    <value>首映</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Year_Name" xml:space="preserve">
+    <value>年份</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Status_Name" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Studio_Name" xml:space="preserve">
+    <value>工作室</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Trailer_Name" xml:space="preserve">
+    <value>预告片</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Season_Name" xml:space="preserve">
+    <value>季数</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Episode_Name" xml:space="preserve">
+    <value>集数</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Genre_Name" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_UserRating_Name" xml:space="preserve">
+    <value>用户评分</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Thumbs_Name" xml:space="preserve">
+    <value>缩略图</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_FanartThumbs_Name" xml:space="preserve">
+    <value>背景图</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Actors_Name" xml:space="preserve">
+    <value>演员</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Artist_Name" xml:space="preserve">
+    <value>艺术家</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Album_Name" xml:space="preserve">
+    <value>专辑</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_MusicVideo_Name" xml:space="preserve">
+    <value>音乐视频</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Episodes_Name" xml:space="preserve">
+    <value>剧集</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Directors_Name" xml:space="preserve">
+    <value>导演</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Track_Name" xml:space="preserve">
+    <value>音轨</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Style_Name" xml:space="preserve">
+    <value>风格</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Mood_Name" xml:space="preserve">
+    <value>情绪</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Themes_Name" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Compilation_Name" xml:space="preserve">
+    <value>合辑</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_BoxSet_Name" xml:space="preserve">
+    <value>套装</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Review_Name" xml:space="preserve">
+    <value>评论</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Type_Name" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ReleaseStatus_Name" xml:space="preserve">
+    <value>发行状态</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>发行日期</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_OriginalReleaseDate_Name" xml:space="preserve">
+    <value>原始发行日期</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Label_Name" xml:space="preserve">
+    <value>厂牌</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Duration_Name" xml:space="preserve">
+    <value>时长</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Path_Name" xml:space="preserve">
+    <value>路径</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Votes_Name" xml:space="preserve">
+    <value>投票数</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_ReleaseType_Name" xml:space="preserve">
+    <value>发行类型</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Rating_Name" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_SortName_Name" xml:space="preserve">
+    <value>排序名称</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Gender_Name" xml:space="preserve">
+    <value>性别</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Disambiguation_Name" xml:space="preserve">
+    <value>消歧义</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Styles_Name" xml:space="preserve">
+    <value>风格</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Moods_Name" xml:space="preserve">
+    <value>情绪</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_YearsActive_Name" xml:space="preserve">
+    <value>活跃年份</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Born_Name" xml:space="preserve">
+    <value>出生</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Formed_Name" xml:space="preserve">
+    <value>成立</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Biography_Name" xml:space="preserve">
+    <value>传记</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Died_Name" xml:space="preserve">
+    <value>逝世</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Disbanded_Name" xml:space="preserve">
+    <value>解散</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_AlbumArtistCredits_Name" xml:space="preserve">
+    <value>专辑艺术家信息</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_VideoAssetTitle_Name" xml:space="preserve">
+    <value>视频资源标题</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_VideoAssetId_Name" xml:space="preserve">
+    <value>视频资源ID</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_VideoAssetType_Name" xml:space="preserve">
+    <value>视频资源类型</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_HasVideoVersions_Name" xml:space="preserve">
+    <value>有视频版本</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_HasVideoExtras_Name" xml:space="preserve">
+    <value>有视频附加内容</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_IsDefaultVideoVersion_Name" xml:space="preserve">
+    <value>是默认视频版本</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Credits_Name" xml:space="preserve">
+    <value>演职人员</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_DisplaySeason_Name" xml:space="preserve">
+    <value>显示季数</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_DisplayEpisode_Name" xml:space="preserve">
+    <value>显示集数</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Code_Name" xml:space="preserve">
+    <value>代码</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Aired_Name" xml:space="preserve">
+    <value>播出时间</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_DateAdded_Name" xml:space="preserve">
+    <value>添加日期</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Top250_Name" xml:space="preserve">
+    <value>前250名</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_UniqueIds_Name" xml:space="preserve">
+    <value>唯一标识符</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_NamedSeasons_Name" xml:space="preserve">
+    <value>命名季数</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Set_Name" xml:space="preserve">
+    <value>合集</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Resume_Name" xml:space="preserve">
+    <value>续播</value>
+  </data>
+  <data name="Enhancer_Kodi_Target_Ratings_Name" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyIdIsNullButPropertyTypeIsNot" xml:space="preserve">
+    <value>属性id为空，但属性类型[{0}]不为空，请重新为增强目标[{1}]绑定属性</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyTypeIsNotSupported" xml:space="preserve">
+    <value>暂不支持属性类型[{0}]</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyTypeIsNullButPropertyIdIsNot" xml:space="preserve">
+    <value>属性类型为空，但属性id[{0}]不为空，请重新为增强目标[{1}]绑定属性</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyIdIsNotFoundInReservedResourceProperties" xml:space="preserve">
+    <value>在预置属性中未能找到属性id为[{0}]的属性</value>
+  </data>
+  <data name="Enhancer_Target_Options_PropertyIdIsNotFoundInCustomResourceProperties" xml:space="preserve">
+    <value>在自定义属性中未能找到属性id为[{0}]的属性</value>
+  </data>
+  <data name="Enhancer_DeletingEnhancementRecords" xml:space="preserve">
+    <value>正在删除{0}条增强记录</value>
+  </data>
+  <data name="Enhancer_ReApplyingEnhancements" xml:space="preserve">
+    <value>正在重新应用{0}条增强数据</value>
+  </data>
+  <data name="Enhancer_ExHentai_Target_Rating_Description" xml:space="preserve">
+    <value>0~5</value>
+  </data>
+  <data name="Enhancer_Tmdb_Name" xml:space="preserve">
+    <value>TMDB</value>
+  </data>
+  <data name="Enhancer_Tmdb_Description" xml:space="preserve">
+    <value>从电影数据库(TMDB)获取电影和电视剧元数据。此增强器通过文件名搜索电影，并下载海报/背景图片以及详细信息。</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Title_Name" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_OriginalTitle_Name" xml:space="preserve">
+    <value>原始标题</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Overview_Name" xml:space="preserve">
+    <value>概述</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Rating_Name" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_VoteCount_Name" xml:space="preserve">
+    <value>投票数</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>发行日期</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Runtime_Name" xml:space="preserve">
+    <value>时长</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Genres_Name" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_ProductionCountries_Name" xml:space="preserve">
+    <value>制片国家</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_SpokenLanguages_Name" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Status_Name" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Tagline_Name" xml:space="preserve">
+    <value>标语</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Budget_Name" xml:space="preserve">
+    <value>预算</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Revenue_Name" xml:space="preserve">
+    <value>票房</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Cover_Name" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Enhancer_Tmdb_Target_Backdrop_Name" xml:space="preserve">
+    <value>背景图</value>
+  </data>
+  <data name="Enhancer_Av_Name" xml:space="preserve">
+    <value>AV</value>
+  </data>
+  <data name="Enhancer_Av_Description" xml:space="preserve">
+    <value>从多个来源获取成人视频元数据。通过番号搜索并下载封面/海报以及详细信息。</value>
+  </data>
+  <data name="Enhancer_Av_Target_Number_Name" xml:space="preserve">
+    <value>番号</value>
+  </data>
+  <data name="Enhancer_Av_Target_Title_Name" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Enhancer_Av_Target_OriginalTitle_Name" xml:space="preserve">
+    <value>原始标题</value>
+  </data>
+  <data name="Enhancer_Av_Target_Actor_Name" xml:space="preserve">
+    <value>演员</value>
+  </data>
+  <data name="Enhancer_Av_Target_Tags_Name" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Enhancer_Av_Target_Release_Name" xml:space="preserve">
+    <value>发行日期</value>
+  </data>
+  <data name="Enhancer_Av_Target_Year_Name" xml:space="preserve">
+    <value>年份</value>
+  </data>
+  <data name="Enhancer_Av_Target_Studio_Name" xml:space="preserve">
+    <value>工作室</value>
+  </data>
+  <data name="Enhancer_Av_Target_Publisher_Name" xml:space="preserve">
+    <value>发行方</value>
+  </data>
+  <data name="Enhancer_Av_Target_Series_Name" xml:space="preserve">
+    <value>系列</value>
+  </data>
+  <data name="Enhancer_Av_Target_Runtime_Name" xml:space="preserve">
+    <value>时长</value>
+  </data>
+  <data name="Enhancer_Av_Target_Director_Name" xml:space="preserve">
+    <value>导演</value>
+  </data>
+  <data name="Enhancer_Av_Target_Source_Name" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Enhancer_Av_Target_Cover_Name" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Enhancer_Av_Target_Poster_Name" xml:space="preserve">
+    <value>海报</value>
+  </data>
+  <data name="Enhancer_Av_Target_Website_Name" xml:space="preserve">
+    <value>网站</value>
+  </data>
+  <data name="Enhancer_Av_Target_Mosaic_Name" xml:space="preserve">
+    <value>马赛克</value>
+  </data>
+  <data name="Enhancer_Av_Target_Introduction_Name" xml:space="preserve">
+    <value>简介</value>
+  </data>
+  <data name="Enhancer_AI_Name" xml:space="preserve">
+    <value>AI</value>
+  </data>
+  <data name="Enhancer_AI_Description" xml:space="preserve">
+    <value>使用AI/LLM分析文件名和路径，自动提取标题、标签、系列、发行日期等元数据。需要先配置LLM提供者。</value>
+  </data>
+  <data name="Enhancer_AI_Target_Name_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Enhancer_AI_Target_Tags_Name" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Enhancer_AI_Target_Introduction_Name" xml:space="preserve">
+    <value>简介</value>
+  </data>
+  <data name="Enhancer_AI_Target_Rating_Name" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Enhancer_AI_Target_Series_Name" xml:space="preserve">
+    <value>系列</value>
+  </data>
+  <data name="Enhancer_AI_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>发行日期</value>
+  </data>
+  <data name="Enhancer_AI_Target_Properties_Name" xml:space="preserve">
+    <value>自定义属性</value>
+  </data>
+  <data name="Enhance" xml:space="preserve">
+    <value>增强</value>
+  </data>
+  <data name="Enhancer_KeywordPropertyIsEmpty" xml:space="preserve">
+    <value>已设置关键字属性为[{2}]维度的属性[{0}]{1}，但获取到的值为空，使用文件/文件夹名称作为备用</value>
+  </data>
+  <data name="Enhancer_KeywordIsEmpty" xml:space="preserve">
+    <value>关键字为空，跳过此资源的增强</value>
+  </data>
+  <data name="Enhancer_UsePropertyAsKeyword" xml:space="preserve">
+    <value>使用[{2}]维度的属性[{0}]{1}作为关键字</value>
+  </data>
+  <data name="Enhancer_UseFilenameAsKeyword" xml:space="preserve">
+    <value>使用文件名[{0}]作为关键字</value>
+  </data>
+  <data name="Enhancer_KeywordPretreatStatus" xml:space="preserve">
+    <value>关键字预处理启用状态: {0}</value>
+  </data>
+  <data name="Enhancer_KeywordAfterPretreatment" xml:space="preserve">
+    <value>预处理后的关键字: {0}</value>
+  </data>
+  <data name="Enhancer_Steam_Name" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Enhancer_Steam_Description" xml:space="preserve">
+    <value>从 Steam 商店获取游戏元数据。</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Name_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Description_Name" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Developer_Name" xml:space="preserve">
+    <value>开发商</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Publisher_Name" xml:space="preserve">
+    <value>发行商</value>
+  </data>
+  <data name="Enhancer_Steam_Target_ReleaseDate_Name" xml:space="preserve">
+    <value>发售日期</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Genre_Name" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Category_Name" xml:space="preserve">
+    <value>分类</value>
+  </data>
+  <data name="Enhancer_Steam_Target_MetacriticScore_Name" xml:space="preserve">
+    <value>Metacritic 评分</value>
+  </data>
+  <data name="Enhancer_Steam_Target_Cover_Name" xml:space="preserve">
+    <value>封面</value>
+  </data>
+</root>

@@ -1,0 +1,8 @@
+<Project Sdk="MSTest.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\legacy\Bakabase.InsideWorld.Business\Bakabase.InsideWorld.Business.csproj" />
+    <ProjectReference Include="..\Bakabase.TestKit\Bakabase.TestKit.csproj" />
+  </ItemGroup>
+
+</Project>

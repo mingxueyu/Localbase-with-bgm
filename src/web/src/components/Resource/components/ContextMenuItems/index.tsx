@@ -1,0 +1,475 @@
+"use client";
+
+import type { IProperty } from "@/components/Property/models";
+
+import { MenuItem, SubMenu, MenuDivider } from "@szhsin/react-menu";
+import { useTranslation } from "react-i18next";
+import {
+  ApiOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  FireOutlined,
+  FolderOpenOutlined,
+  PushpinOutlined,
+  ReloadOutlined,
+  SendOutlined,
+  SettingOutlined,
+  ThunderboltOutlined,
+  VideoCameraAddOutlined,
+} from "@ant-design/icons";
+import React, { useCallback, useEffect, useState } from "react";
+
+import PropertyValuePanel from "./PropertyValuePanel";
+import BatchPlayMenuItems from "./BatchPlayMenuItems";
+
+import MediaLibraryMultiSelector from "@/components/MediaLibraryMultiSelector";
+import { EnhancementAdditionalItem, PropertyPool, ResourceAdditionalItem } from "@/sdk/constants";
+import ResourceTransferModal from "@/components/ResourceTransferModal";
+import ResourceEnhancementsModal from "@/components/Resource/components/ResourceEnhancementsModal";
+import { PlaylistCollection } from "@/components/Playlist";
+import { Modal, Tooltip, toast } from "@/components/bakaui";
+import { buildLogger } from "@/components/utils";
+import { useBakabaseContext } from "@/components/ContextProvider/BakabaseContextProvider";
+import BApi from "@/sdk/BApi";
+import BulkPropertyEditor from "@/components/Resource/components/BulkPropertyEditor";
+import DeleteResourceConfirmContent from "@/components/Resource/components/DeleteResourceConfirmContent";
+import { useUiOptionsStore } from "@/stores/options";
+
+const log = buildLogger("ResourceContextMenuItems");
+
+type Props = {
+  selectedResourceIds: number[];
+  selectedResources?: any[];
+  /** The resource whose context menu was triggered (may not be in selectedResources). */
+  contextResource?: any;
+  onSelectedResourcesChanged?: (ids: number[]) => any;
+  /** Called after resources are deleted so the parent can prune them from the list. */
+  onResourcesDeleted?: (ids: number[]) => any;
+};
+
+// ============================================================================
+// Custom property quick-set SubMenu item
+// ============================================================================
+
+const PropertyQuickSetItem = ({
+  property,
+  presetValues,
+  selectedResourceIds,
+  onSelectedResourcesChanged,
+  onAddPreset,
+  onRemovePreset,
+}: {
+  property: IProperty;
+  presetValues: string[];
+  selectedResourceIds: number[];
+  onSelectedResourcesChanged?: (ids: number[]) => any;
+  onAddPreset?: (dbValue: string) => void;
+  onRemovePreset?: (dbValue: string) => void;
+}) => {
+  const { t } = useTranslation();
+
+  const menuLabel =
+    selectedResourceIds.length > 1
+      ? t<string>("resource.contextMenu.setPropertyValueForCount", {
+          property: property.name,
+          count: selectedResourceIds.length,
+        })
+      : t<string>("resource.contextMenu.setPropertyValue", { property: property.name });
+
+  const handleApply = useCallback(
+    async (dbValue: string) => {
+      try {
+        const rsp = await BApi.resource.bulkPutResourcePropertyValue({
+          resourceIds: selectedResourceIds,
+          propertyId: property.id,
+          isCustomProperty: property.pool === PropertyPool.Custom,
+          value: dbValue,
+        });
+
+        if (!rsp.code) {
+          toast.success(t("resource.contextMenu.propertyValueSet"));
+          onSelectedResourcesChanged?.(selectedResourceIds);
+        }
+      } catch {
+        toast.danger(t("resource.contextMenu.propertyValueSetFailed"));
+      }
+    },
+    [selectedResourceIds, property, onSelectedResourcesChanged, t],
+  );
+
+  return (
+    <SubMenu
+      setDownOverflow
+      label={
+        <div className={"flex items-center gap-2"}>
+          <SettingOutlined className={"text-base"} />
+          {menuLabel}
+        </div>
+      }
+      menuStyle={{ maxHeight: "400px", minWidth: "240px" }}
+      overflow="auto"
+      submenuCloseDelay={150}
+      submenuOpenDelay={0}
+    >
+      <PropertyValuePanel
+        presetValues={presetValues}
+        property={property}
+        onAddPreset={onAddPreset}
+        onApply={handleApply}
+        onRemovePreset={onRemovePreset}
+      />
+    </SubMenu>
+  );
+};
+
+// ============================================================================
+// Main ContextMenuItems
+// ============================================================================
+
+const ContextMenuItems = ({
+  selectedResourceIds,
+  selectedResources,
+  contextResource,
+  onSelectedResourcesChanged,
+  onResourcesDeleted,
+}: Props) => {
+  const { t } = useTranslation();
+  const { createPortal } = useBakabaseContext();
+  const uiOptionsStore = useUiOptionsStore();
+  const customContextMenuItems = uiOptionsStore.data?.resource?.customContextMenuItems ?? [];
+
+  const [propertyMap, setPropertyMap] = useState<Record<number, Record<number, IProperty>>>({});
+
+  useEffect(() => {
+    if (customContextMenuItems.length === 0) return;
+
+    const loadProperties = async () => {
+      const [builtinPropsRsp, customPropsRsp] = await Promise.all([
+        // @ts-ignore
+        BApi.property.getPropertiesByPool(PropertyPool.Reserved | PropertyPool.Internal),
+        BApi.customProperty.getAllCustomProperties(),
+      ]);
+
+      const builtinProps = (builtinPropsRsp.data || []) as IProperty[];
+      const customProps = (customPropsRsp.data || []) as IProperty[];
+
+      const ps: Record<number, Record<number, IProperty>> = {};
+
+      for (const p of builtinProps) {
+        if (!ps[p.pool]) ps[p.pool] = {};
+        ps[p.pool][p.id] = p;
+      }
+      for (const p of customProps) {
+        if (!ps[PropertyPool.Custom]) ps[PropertyPool.Custom] = {};
+        ps[PropertyPool.Custom][p.id] = p;
+      }
+      setPropertyMap(ps);
+    };
+
+    loadProperties();
+  }, [customContextMenuItems.length]);
+
+  return (
+    <>
+      {/* Custom property quick-set items */}
+      {customContextMenuItems.map((item: any, itemIndex: number) => {
+        const pool = item.property?.pool;
+        const propId = item.property?.id;
+        const property = propertyMap[pool]?.[propId];
+
+        if (!property) return null;
+
+        return (
+          <PropertyQuickSetItem
+            key={`${pool}-${propId}`}
+            presetValues={item.presetValues ?? []}
+            property={property}
+            selectedResourceIds={selectedResourceIds}
+            onAddPreset={(dbValue) => {
+              const currentPresets = item.presetValues ?? [];
+
+              if (!currentPresets.includes(dbValue)) {
+                const newItems = [...customContextMenuItems];
+
+                newItems[itemIndex] = {
+                  ...newItems[itemIndex],
+                  presetValues: [...currentPresets, dbValue],
+                };
+                uiOptionsStore.patch({
+                  resource: {
+                    ...uiOptionsStore.data?.resource,
+                    customContextMenuItems: newItems,
+                  },
+                });
+              }
+            }}
+            onRemovePreset={(dbValue) => {
+              const newItems = [...customContextMenuItems];
+
+              newItems[itemIndex] = {
+                ...newItems[itemIndex],
+                presetValues: (item.presetValues ?? []).filter((v: string) => v !== dbValue),
+              };
+              uiOptionsStore.patch({
+                resource: {
+                  ...uiOptionsStore.data?.resource,
+                  customContextMenuItems: newItems,
+                },
+              });
+            }}
+            onSelectedResourcesChanged={onSelectedResourcesChanged}
+          />
+        );
+      })}
+
+      {customContextMenuItems.length > 0 && <MenuDivider />}
+
+      {/* Open folder — always uses the right-clicked resource, independent of selection. */}
+      {contextResource?.path && (
+        <MenuItem
+          onClick={() => {
+            BApi.resource.openResourceDirectory({ id: contextResource.id });
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <FolderOpenOutlined className="text-base" />
+            {t<string>("common.action.openFolder")}
+          </div>
+        </MenuItem>
+      )}
+
+      {/* Single-resource actions (mirrored from cover buttons) */}
+      {selectedResourceIds.length === 1 &&
+        (() => {
+          const resId = selectedResourceIds[0];
+          const res = selectedResources?.[0];
+
+          return (
+            <>
+              <MenuItem
+                onClick={() => {
+                  BApi.resource
+                    .pinResource(resId, { pin: !res?.pinned })
+                    .then(() => onSelectedResourcesChanged?.(selectedResourceIds));
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <PushpinOutlined className="text-base" />
+                  {res?.pinned
+                    ? t<string>("resource.operation.unpin")
+                    : t<string>("resource.operation.pin")}
+                </div>
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  BApi.resource
+                    .getResourceEnhancements(resId, {
+                      additionalItem: EnhancementAdditionalItem.GeneratedPropertyValue,
+                    })
+                    .then((resp) => {
+                      createPortal(ResourceEnhancementsModal, {
+                        resourceId: resId,
+                        enhancements: resp.data || [],
+                      });
+                    });
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <FireOutlined className="text-base" />
+                  {t<string>("resource.operation.enhancements")}
+                </div>
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  createPortal(Modal, {
+                    defaultVisible: true,
+                    title: t<string>("resource.operation.addToPlaylist"),
+                    children: <PlaylistCollection addingResourceId={resId} />,
+                    style: { minWidth: 600 },
+                    footer: { actions: ["cancel"] },
+                  });
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <VideoCameraAddOutlined className="text-base" />
+                  {t<string>("resource.operation.addToPlaylist")}
+                </div>
+              </MenuItem>
+              {(res?.dataStates?.length ?? 0) > 0 && (
+                <MenuItem
+                  onClick={async () => {
+                    const rsp = await BApi.cache.refreshResourceCache(resId);
+
+                    if (!rsp.code) {
+                      toast.success(t<string>("resource.action.refreshCache.success"));
+                      onSelectedResourcesChanged?.(selectedResourceIds);
+                    }
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <ReloadOutlined className="text-base" />
+                    {t<string>("resource.action.refreshCache")}
+                  </div>
+                </MenuItem>
+              )}
+              <MenuDivider />
+            </>
+          );
+        })()}
+
+      {/* Built-in menu items */}
+      <BatchPlayMenuItems selectedResourceIds={selectedResourceIds} />
+      {selectedResourceIds.length > 1 && (
+        <MenuItem
+          onClick={async () => {
+            // Runs as a background task server-side; a large selection would otherwise
+            // block while every resource is rescanned and its thumbnails regenerated.
+            const rsp = await BApi.cache.refreshResourcesCache({ ids: selectedResourceIds });
+
+            if (!rsp.code) {
+              toast.success(t<string>("resource.action.refreshCache.taskStarted"));
+            }
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <ReloadOutlined className="text-base" />
+            {t<string>("resource.contextMenu.refreshCacheForCount", {
+              count: selectedResourceIds.length,
+            })}
+          </div>
+        </MenuItem>
+      )}
+      <MenuItem
+        onClick={() => {
+          createPortal(MediaLibraryMultiSelector, {
+            resourceIds: selectedResourceIds,
+            onSubmit: () => onSelectedResourcesChanged?.(selectedResourceIds),
+          });
+        }}
+      >
+        <div className={"flex items-center gap-2"}>
+          <ApiOutlined className={"text-base"} />
+          {selectedResourceIds.length > 1
+            ? t<string>("resource.contextMenu.setMediaLibrariesForCount", {
+                count: selectedResourceIds.length,
+              })
+            : t<string>("resource.contextMenu.setMediaLibraries")}
+        </div>
+      </MenuItem>
+      <MenuItem
+        onClick={() => {
+          if (selectedResources && selectedResources.length > 0) {
+            createPortal(ResourceTransferModal, { fromResources: selectedResources });
+          } else {
+            BApi.resource
+              .getResourcesByKeys({
+                ids: selectedResourceIds,
+                additionalItems: ResourceAdditionalItem.All,
+              })
+              .then((r) => createPortal(ResourceTransferModal, { fromResources: r.data || [] }));
+          }
+        }}
+      >
+        <div className={"flex items-center gap-2"}>
+          <SendOutlined className={"text-base"} />
+          {selectedResourceIds.length > 1
+            ? t<string>("resource.contextMenu.transferDataOfCount", {
+                count: selectedResourceIds.length,
+              })
+            : t<string>("resource.contextMenu.transferResourceData")}
+        </div>
+      </MenuItem>
+      <MenuItem
+        onClick={() => {
+          createPortal(BulkPropertyEditor, {
+            resourceIds: selectedResourceIds,
+            initialResources: selectedResources,
+            onSubmitted: () => onSelectedResourcesChanged?.(selectedResourceIds),
+          });
+        }}
+      >
+        <div className={"flex items-center gap-2 text-secondary"}>
+          <EditOutlined className={"text-base"} />
+          {selectedResourceIds.length > 1
+            ? t<string>("resource.contextMenu.bulkEditProperties")
+            : t<string>("resource.contextMenu.editProperties")}
+        </div>
+      </MenuItem>
+      <MenuItem
+        onClick={() => {
+          const count = selectedResourceIds.length;
+
+          createPortal(Modal, {
+            defaultVisible: true,
+            title:
+              count > 1
+                ? t<string>("resource.contextMenu.reEnhanceCount", { count })
+                : t<string>("resource.contextMenu.reEnhance"),
+            children: (
+              <div className={"text-sm text-default-700"}>
+                {t<string>("resource.contextMenu.reEnhance.confirm", { count })}
+              </div>
+            ),
+            footer: { actions: ["cancel", "ok"] },
+            onOk: async () => {
+              const rsp = await BApi.resources.deleteEnhancementsByResources(selectedResourceIds);
+
+              if (!rsp.code) {
+                toast.success(t<string>("resource.contextMenu.reEnhance.scheduled"));
+                onSelectedResourcesChanged?.(selectedResourceIds);
+              }
+            },
+          });
+        }}
+      >
+        <Tooltip content={t<string>("resource.contextMenu.reEnhance.tooltip")} placement={"right"}>
+          <div className={"flex items-center gap-2"}>
+            <ThunderboltOutlined className={"text-base"} />
+            {selectedResourceIds.length > 1
+              ? t<string>("resource.contextMenu.reEnhanceCount", {
+                  count: selectedResourceIds.length,
+                })
+              : t<string>("resource.contextMenu.reEnhance")}
+          </div>
+        </Tooltip>
+      </MenuItem>
+      <MenuItem
+        onClick={() => {
+          let deleteFiles = false;
+
+          createPortal(Modal, {
+            defaultVisible: true,
+            title: t<string>("resource.contextMenu.deleteCountResources", {
+              count: selectedResourceIds.length,
+            }),
+            children: (
+              <DeleteResourceConfirmContent
+                count={selectedResourceIds.length}
+                onDeleteFilesChange={(v) => {
+                  deleteFiles = v;
+                }}
+              />
+            ),
+            onOk: async () => {
+              await BApi.resource.bulkDeleteResources({ ids: selectedResourceIds, deleteFiles });
+              onResourcesDeleted?.(selectedResourceIds);
+            },
+          });
+        }}
+      >
+        <div className={"flex items-center gap-2 text-danger"}>
+          <DeleteOutlined className={"text-base"} />
+          {selectedResourceIds.length > 1
+            ? t<string>("resource.contextMenu.deleteCountResources", {
+                count: selectedResourceIds.length,
+              })
+            : t<string>("resource.contextMenu.deleteResource")}
+        </div>
+      </MenuItem>
+    </>
+  );
+};
+
+ContextMenuItems.displayName = "ContextMenuItems";
+
+export default ContextMenuItems;

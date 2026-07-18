@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Bakabase.Service": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "commandLineArgs": "--port 8080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
