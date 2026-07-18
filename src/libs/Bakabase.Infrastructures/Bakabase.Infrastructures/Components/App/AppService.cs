@@ -228,7 +228,11 @@ namespace Bakabase.Infrastructures.Components.App
 
         public string AnchorPath => DefaultAppDataDirectory;
 
-        public string DataPathSource => IsEnvironmentDataDirOverride ? "Environment" : "Default";
+        public DataPathSource DataPathSource => IsEnvironmentDataDirOverride
+            ? DataPathSource.Environment
+            : _appOptionsManager.Value.DataPath != null
+                ? DataPathSource.UserConfigured
+                : DataPathSource.Default;
 
         public static void ReconfigureLogger(string dataDir)
         {
