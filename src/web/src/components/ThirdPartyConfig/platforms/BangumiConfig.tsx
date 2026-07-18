@@ -13,6 +13,7 @@ import AutoSyncPanel from "../base/AutoSyncPanel";
 import ThirdPartyConfigModal from "../base/ThirdPartyConfigModal";
 
 import { toast } from "@/components/bakaui";
+import { toAbsoluteBackendUrl } from "@/config/env";
 import { CookieValidatorTarget, ResourceSource } from "@/sdk/constants";
 import { useBangumiOptionsStore } from "@/stores/options";
 
@@ -69,7 +70,7 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
 
   const fetchOAuthStatus = async () => {
     try {
-      const rsp = await fetch("/bangumi/oauth/status");
+      const rsp = await fetch(toAbsoluteBackendUrl("/bangumi/oauth/status"));
       if (rsp.ok) {
         const data = await rsp.json();
         setOauthStatus(data.data);
@@ -85,7 +86,7 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
 
   const fetchUserProfile = async () => {
     try {
-      const rsp = await fetch("/bangumi/me");
+      const rsp = await fetch(toAbsoluteBackendUrl("/bangumi/me"));
       if (rsp.ok) {
         const data = await rsp.json();
         setUserProfile(data.data);
@@ -98,7 +99,7 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
   const handleConnectBangumi = async () => {
     setLoadingOAuth(true);
     try {
-      const rsp = await fetch("/bangumi/oauth/authorize-url");
+      const rsp = await fetch(toAbsoluteBackendUrl("/bangumi/oauth/authorize-url"));
       if (rsp.ok) {
         const data = await rsp.json();
         // Open OAuth URL in browser
@@ -118,7 +119,7 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
     if (!manualToken.trim()) return;
     setLoadingOAuth(true);
     try {
-      const rsp = await fetch("/bangumi/oauth/token", {
+      const rsp = await fetch(toAbsoluteBackendUrl("/bangumi/oauth/token"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accessToken: manualToken.trim() }),
@@ -140,7 +141,7 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
   const handleDisconnect = async () => {
     setLoadingOAuth(true);
     try {
-      const rsp = await fetch("/bangumi/oauth/logout", { method: "POST" });
+      const rsp = await fetch(toAbsoluteBackendUrl("/bangumi/oauth/logout"), { method: "POST" });
       if (rsp.ok) {
         setOauthStatus(null);
         setUserProfile(null);
@@ -381,7 +382,7 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
               size="sm"
               onPress={async () => {
                 try {
-                  const rsp = await fetch("/bangumi/collection/sync", { method: "POST" });
+                  const rsp = await fetch(toAbsoluteBackendUrl("/bangumi/collection/sync"), { method: "POST" });
                   if (rsp.ok) {
                     toast.success(t("thirdPartyConfig.success.saved"));
                   }
