@@ -100,6 +100,26 @@ public static class BuiltinProperties
         /// Resource name (SingleLineText)
         /// </summary>
         public static readonly TextPropertyAccessor Name = new(ResourceProperty.Name);
+
+        /// <summary>
+        /// Bangumi subject ID for stable cross-referencing (Number/Decimal)
+        /// </summary>
+        public static readonly DecimalPropertyAccessor BangumiSubjectId = new(ResourceProperty.BangumiSubjectId);
+
+        /// <summary>
+        /// Bangumi subject type label (SingleChoice: Anime/Game/Book/Music/Real)
+        /// </summary>
+        public static readonly SingleChoicePropertyAccessor BangumiSubjectType = new(ResourceProperty.BangumiSubjectType);
+
+        /// <summary>
+        /// Total episode/volume count (Number/Decimal)
+        /// </summary>
+        public static readonly DecimalPropertyAccessor EpisodeCount = new(ResourceProperty.EpisodeCount);
+
+        /// <summary>
+        /// Air/publish date (DateTime)
+        /// </summary>
+        public static readonly DateTimePropertyAccessor AirDate = new(ResourceProperty.AirDate);
     }
 
     /// <summary>

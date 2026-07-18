@@ -7,6 +7,10 @@ namespace Bakabase.Abstractions.Models.Domain.Constants
         Introduction = ResourceProperty.Introduction,
         Rating = ResourceProperty.Rating,
         Cover = ResourceProperty.Cover,
-        Name = ResourceProperty.Name
+        Name = ResourceProperty.Name,
+        BangumiSubjectId = ResourceProperty.BangumiSubjectId,
+        BangumiSubjectType = ResourceProperty.BangumiSubjectType,
+        EpisodeCount = ResourceProperty.EpisodeCount,
+        AirDate = ResourceProperty.AirDate
     }
 }

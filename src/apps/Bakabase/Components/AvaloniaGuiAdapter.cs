@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -20,6 +21,25 @@ namespace Bakabase.Components;
 
 public class AvaloniaGuiAdapter : GuiAdapter, ITrayIconController
 {
+    public override void ShowTray(Func<Task>? onExiting)
+    {
+        // Stub: tray functionality not yet implemented in Avalonia adapter.
+    }
+
+    public override void HideTray()
+    {
+        // Stub: tray functionality not yet implemented in Avalonia adapter.
+    }
+
+    public override void SetTrayText(string text)
+    {
+        // Stub: tray functionality not yet implemented in Avalonia adapter.
+    }
+
+    public override void SetTrayIcon(Icon icon)
+    {
+        // Stub: tray functionality not yet implemented in Avalonia adapter.
+    }
     private readonly App _app;
     private InitializationWindow? _initializationWindow;
     private ErrorWindow? _errorWindow;
@@ -81,10 +101,10 @@ public class AvaloniaGuiAdapter : GuiAdapter, ITrayIconController
     }
 
     [GuiContextInterceptor]
-    public override void ShowInitializationWindow(string processName, string? detail = null, double? fraction = null)
+    public override void ShowInitializationWindow(string processName)
     {
         _initializationWindow ??= new InitializationWindow();
-        _initializationWindow.SetPhase(processName, detail, fraction);
+        _initializationWindow.SetPhase(processName, null, null);
         _initializationWindow.Show();
     }
 

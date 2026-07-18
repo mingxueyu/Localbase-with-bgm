@@ -571,6 +571,34 @@ namespace Bakabase.InsideWorld.Business.Services
                                                         new Resource.Property.PropertyValue(s.Scope, s.Name, s.Name, s.Name)).ToList(),
                                                     true);
 
+                                                reservedProperties[(int)ResourceProperty.BangumiSubjectId] = new Resource.Property(
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.BangumiSubjectId)?.Name,
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.BangumiSubjectId)?.Type ?? default,
+                                                    dbReservedProperties?.Select(s =>
+                                                        new Resource.Property.PropertyValue(s.Scope, s.BangumiSubjectId, s.BangumiSubjectId, s.BangumiSubjectId)).ToList(),
+                                                    true);
+
+                                                reservedProperties[(int)ResourceProperty.BangumiSubjectType] = new Resource.Property(
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.BangumiSubjectType)?.Name,
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.BangumiSubjectType)?.Type ?? default,
+                                                    dbReservedProperties?.Select(s =>
+                                                        new Resource.Property.PropertyValue(s.Scope, s.BangumiSubjectType, s.BangumiSubjectType, s.BangumiSubjectType)).ToList(),
+                                                    true);
+
+                                                reservedProperties[(int)ResourceProperty.EpisodeCount] = new Resource.Property(
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.EpisodeCount)?.Name,
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.EpisodeCount)?.Type ?? default,
+                                                    dbReservedProperties?.Select(s =>
+                                                        new Resource.Property.PropertyValue(s.Scope, s.EpisodeCount, s.EpisodeCount, s.EpisodeCount)).ToList(),
+                                                    true);
+
+                                                reservedProperties[(int)ResourceProperty.AirDate] = new Resource.Property(
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.AirDate)?.Name,
+                                                    reservedPropertyMap.GetValueOrDefault((int)ResourceProperty.AirDate)?.Type ?? default,
+                                                    dbReservedProperties?.Select(s =>
+                                                        new Resource.Property.PropertyValue(s.Scope, s.AirDate, s.AirDate, s.AirDate)).ToList(),
+                                                    true);
+
                                                 // Process custom properties
                                                 var customProperties = r.Properties.GetOrAdd((int)PropertyPool.Custom, _ => []);
 
@@ -1783,6 +1811,10 @@ namespace Bakabase.InsideWorld.Business.Services
                     case ResourceProperty.Cover:
                     case ResourceProperty.Rating:
                     case ResourceProperty.Name:
+                    case ResourceProperty.BangumiSubjectId:
+                    case ResourceProperty.BangumiSubjectType:
+                    case ResourceProperty.EpisodeCount:
+                    case ResourceProperty.AirDate:
                     {
                         var scopeValue = await _reservedPropertyValueService.GetFirst(x =>
                             x.ResourceId == resourceId && x.Scope == (int) PropertyValueScope.Manual);
@@ -1913,6 +1945,10 @@ namespace Bakabase.InsideWorld.Business.Services
                     case ResourceProperty.Cover:
                     case ResourceProperty.Rating:
                     case ResourceProperty.Name:
+                    case ResourceProperty.BangumiSubjectId:
+                    case ResourceProperty.BangumiSubjectType:
+                    case ResourceProperty.EpisodeCount:
+                    case ResourceProperty.AirDate:
                     {
                         // Get all existing scope values for these resources
                         var existingValues = await _reservedPropertyValueService.GetAll(x =>
@@ -2448,6 +2484,14 @@ namespace Bakabase.InsideWorld.Business.Services
                     PropertyType.Attachment),
                 ResourceProperty.Name => serializedValue?.DeserializeAsStandardValue<string>(
                     StandardValueType.String),
+                ResourceProperty.BangumiSubjectId => serializedValue?.DeserializeAsStandardValue<decimal>(
+                    StandardValueType.Decimal),
+                ResourceProperty.BangumiSubjectType => serializedValue?.DeserializeAsStandardValue<string>(
+                    StandardValueType.String),
+                ResourceProperty.EpisodeCount => serializedValue?.DeserializeAsStandardValue<decimal>(
+                    StandardValueType.Decimal),
+                ResourceProperty.AirDate => serializedValue?.DeserializeAsStandardValue<DateTime>(
+                    StandardValueType.DateTime),
                 _ => throw new ArgumentOutOfRangeException(nameof(property), property, null)
             };
             scopeValue.SetValue((ReservedProperty)property, value);

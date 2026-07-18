@@ -447,6 +447,22 @@ function ResourceEnhancementsModal({ resourceId, ...props }: Props) {
             bizRv = new Dayjs(rv.playedAt);
             dbRv = new Dayjs(rv.playedAt);
             break;
+          case ResourceProperty.BangumiSubjectId:
+            bizRv = rv.bangumiSubjectId;
+            dbRv = rv.bangumiSubjectId;
+            break;
+          case ResourceProperty.BangumiSubjectType:
+            bizRv = rv.bangumiSubjectType;
+            dbRv = rv.bangumiSubjectType;
+            break;
+          case ResourceProperty.EpisodeCount:
+            bizRv = rv.episodeCount;
+            dbRv = rv.episodeCount;
+            break;
+          case ResourceProperty.AirDate:
+            bizRv = rv.airDate != null ? new Dayjs(rv.airDate) : undefined;
+            dbRv = rv.airDate != null ? new Dayjs(rv.airDate) : undefined;
+            break;
           default:
             return t<string>("enhancer.records.unsupportedReservedType.error", {
               type: e.propertyId,

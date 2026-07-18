@@ -1,7 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain;
 using Bootstrap.Components.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -231,7 +230,7 @@ public class BangumiOAuthService
 
 public class OAuthTokenResult
 {
-    public bool Success { get; set; }
+    public bool IsSuccess { get; set; }
     public string? ErrorMessage { get; set; }
     public string? AccessToken { get; set; }
     public string? RefreshToken { get; set; }
@@ -239,12 +238,12 @@ public class OAuthTokenResult
 
     public static OAuthTokenResult Success(string accessToken, string? refreshToken, int? userId) => new()
     {
-        Success = true, AccessToken = accessToken, RefreshToken = refreshToken, UserId = userId
+        IsSuccess = true, AccessToken = accessToken, RefreshToken = refreshToken, UserId = userId
     };
 
     public static OAuthTokenResult Failed(string error) => new()
     {
-        Success = false, ErrorMessage = error
+        IsSuccess = false, ErrorMessage = error
     };
 }
 

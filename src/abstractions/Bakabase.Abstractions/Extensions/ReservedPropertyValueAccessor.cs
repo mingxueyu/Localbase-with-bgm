@@ -46,6 +46,26 @@ public static class ReservedProperties
         v => v.Name,
         (v, x) => v.Name = x as string);
 
+    public static readonly ReservedPropertyDefinition BangumiSubjectId = new(
+        ReservedProperty.BangumiSubjectId,
+        v => v.BangumiSubjectId,
+        (v, x) => v.BangumiSubjectId = x as decimal?);
+
+    public static readonly ReservedPropertyDefinition BangumiSubjectType = new(
+        ReservedProperty.BangumiSubjectType,
+        v => v.BangumiSubjectType,
+        (v, x) => v.BangumiSubjectType = x as string);
+
+    public static readonly ReservedPropertyDefinition EpisodeCount = new(
+        ReservedProperty.EpisodeCount,
+        v => v.EpisodeCount,
+        (v, x) => v.EpisodeCount = x as decimal?);
+
+    public static readonly ReservedPropertyDefinition AirDate = new(
+        ReservedProperty.AirDate,
+        v => v.AirDate,
+        (v, x) => v.AirDate = x as DateTime?);
+
     /// <summary>
     /// Maps every <see cref="ReservedProperty"/> to its definition.
     /// <para>
@@ -59,7 +79,11 @@ public static class ReservedProperties
         ReservedProperty.Rating => Rating,
         ReservedProperty.Introduction => Introduction,
         ReservedProperty.Cover => Cover,
-        ReservedProperty.Name => Name
+        ReservedProperty.Name => Name,
+        ReservedProperty.BangumiSubjectId => BangumiSubjectId,
+        ReservedProperty.BangumiSubjectType => BangumiSubjectType,
+        ReservedProperty.EpisodeCount => EpisodeCount,
+        ReservedProperty.AirDate => AirDate
     };
 
     /// <summary>

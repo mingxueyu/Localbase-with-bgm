@@ -243,6 +243,18 @@
   <data name="BuiltinPropertyName_HealthScore" xml:space="preserve">
     <value>健康分</value>
   </data>
+  <data name="BuiltinPropertyName_BangumiSubjectId" xml:space="preserve">
+    <value>Bangumi 条目 ID</value>
+  </data>
+  <data name="BuiltinPropertyName_BangumiSubjectType" xml:space="preserve">
+    <value>Bangumi 条目类型</value>
+  </data>
+  <data name="BuiltinPropertyName_EpisodeCount" xml:space="preserve">
+    <value>话数</value>
+  </data>
+  <data name="BuiltinPropertyName_AirDate" xml:space="preserve">
+    <value>放送日期</value>
+  </data>
   <data name="ResourceSourceName_FileSystem" xml:space="preserve">
     <value>文件系统</value>
   </data>

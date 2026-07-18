@@ -164,6 +164,50 @@ public class ReservedPropertyValueService(
 
                             break;
                         }
+                        case Abstractions.Models.Domain.Constants.ReservedProperty.BangumiSubjectId:
+                        {
+                            var id = stdValue as decimal?;
+                            if (id != data.BangumiSubjectId)
+                            {
+                                data.BangumiSubjectId = id;
+                                dataIsChanged = true;
+                            }
+
+                            break;
+                        }
+                        case Abstractions.Models.Domain.Constants.ReservedProperty.BangumiSubjectType:
+                        {
+                            var type = stdValue as string;
+                            if (type != data.BangumiSubjectType)
+                            {
+                                data.BangumiSubjectType = type;
+                                dataIsChanged = true;
+                            }
+
+                            break;
+                        }
+                        case Abstractions.Models.Domain.Constants.ReservedProperty.EpisodeCount:
+                        {
+                            var count = stdValue as decimal?;
+                            if (count != data.EpisodeCount)
+                            {
+                                data.EpisodeCount = count;
+                                dataIsChanged = true;
+                            }
+
+                            break;
+                        }
+                        case Abstractions.Models.Domain.Constants.ReservedProperty.AirDate:
+                        {
+                            var date = stdValue as DateTime?;
+                            if (date != data.AirDate)
+                            {
+                                data.AirDate = date;
+                                dataIsChanged = true;
+                            }
+
+                            break;
+                        }
                         default:
                             throw new ArgumentOutOfRangeException();
                     }

@@ -243,6 +243,18 @@
   <data name="BuiltinPropertyName_HealthScore" xml:space="preserve">
     <value>Health score</value>
   </data>
+  <data name="BuiltinPropertyName_BangumiSubjectId" xml:space="preserve">
+    <value>Bangumi Subject ID</value>
+  </data>
+  <data name="BuiltinPropertyName_BangumiSubjectType" xml:space="preserve">
+    <value>Bangumi Subject Type</value>
+  </data>
+  <data name="BuiltinPropertyName_EpisodeCount" xml:space="preserve">
+    <value>Episode Count</value>
+  </data>
+  <data name="BuiltinPropertyName_AirDate" xml:space="preserve">
+    <value>Air Date</value>
+  </data>
   <data name="ResourceSourceName_FileSystem" xml:space="preserve">
     <value>File System</value>
   </data>

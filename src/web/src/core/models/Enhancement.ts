@@ -26,5 +26,9 @@ export type Enhancement = {
     coverPaths?: string[];
     name?: string;
     playedAt?: string;
+    bangumiSubjectId?: number;
+    bangumiSubjectType?: string;
+    episodeCount?: number;
+    airDate?: string;
   };
 };

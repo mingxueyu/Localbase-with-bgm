@@ -1,6 +1,5 @@
 using System.Net.Http.Headers;
 using Bakabase.Abstractions.Components.Network;
-using Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain;
 using Bootstrap.Components.Configuration;
 
 namespace Bakabase.Modules.ThirdParty.ThirdParties.Bangumi;

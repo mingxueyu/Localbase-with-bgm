@@ -13,6 +13,7 @@ using Bakabase.Modules.Property.Abstractions.Models.Db;
 using Bakabase.Modules.StandardValue.Extensions;
 using Bootstrap.Components.Orm;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -96,7 +97,7 @@ public class PathsRelocationMigrator(IServiceProvider serviceProvider) : Abstrac
             (r, v) => r.Value = v,
             r => customPropertyTypeMap.TryGetValue(r.PropertyId, out var t) && t == PropertyType.Attachment);
 
-        var enhancerDescriptors = GetService<IEnhancerDescriptors>();
+        var enhancerDescriptors = GetRequiredService<IEnhancerDescriptors>();
         totalRowsTouched += await Rewrite(
             "Enhancement.Value",
             dbCtx.Enhancements,

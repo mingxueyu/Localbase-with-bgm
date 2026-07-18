@@ -473,6 +473,34 @@ public class ResourceSearchIndexService : IResourceSearchIndexService
             AddToValueIndex(PropertyPool.Reserved, (int)Abstractions.Models.Domain.Constants.ReservedProperty.Name,
                 value.Name, resourceId, indexKeys);
         }
+
+        // BangumiSubjectId (range index on decimal)
+        if (value.BangumiSubjectId.HasValue)
+        {
+            AddToRangeIndex(PropertyPool.Reserved, (int)Abstractions.Models.Domain.Constants.ReservedProperty.BangumiSubjectId,
+                value.BangumiSubjectId.Value, resourceId, indexKeys);
+        }
+
+        // BangumiSubjectType (value index on label string)
+        if (!string.IsNullOrEmpty(value.BangumiSubjectType))
+        {
+            AddToValueIndex(PropertyPool.Reserved, (int)Abstractions.Models.Domain.Constants.ReservedProperty.BangumiSubjectType,
+                value.BangumiSubjectType, resourceId, indexKeys);
+        }
+
+        // EpisodeCount (range index on decimal)
+        if (value.EpisodeCount.HasValue)
+        {
+            AddToRangeIndex(PropertyPool.Reserved, (int)Abstractions.Models.Domain.Constants.ReservedProperty.EpisodeCount,
+                value.EpisodeCount.Value, resourceId, indexKeys);
+        }
+
+        // AirDate (range index on DateTime)
+        if (value.AirDate.HasValue)
+        {
+            AddToRangeIndex(PropertyPool.Reserved, (int)Abstractions.Models.Domain.Constants.ReservedProperty.AirDate,
+                value.AirDate.Value, resourceId, indexKeys);
+        }
     }
 
     private void IndexCustomProperty(

@@ -527,7 +527,19 @@ namespace Bakabase.InsideWorld.Business.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("AirDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("BangumiSubjectId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BangumiSubjectType")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("CoverPaths")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("EpisodeCount")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Introduction")

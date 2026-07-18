@@ -117,6 +117,14 @@ internal static class PropertyInternals
                     (int) ResourceProperty.Cover, PropertyType.Attachment),
                 new Bakabase.Abstractions.Models.Domain.Property(PropertyPool.Reserved,
                     (int) ResourceProperty.Name, PropertyType.SingleLineText),
+                new Bakabase.Abstractions.Models.Domain.Property(PropertyPool.Reserved,
+                    (int) ResourceProperty.BangumiSubjectId, PropertyType.Number),
+                new Bakabase.Abstractions.Models.Domain.Property(PropertyPool.Reserved,
+                    (int) ResourceProperty.BangumiSubjectType, PropertyType.SingleChoice),
+                new Bakabase.Abstractions.Models.Domain.Property(PropertyPool.Reserved,
+                    (int) ResourceProperty.EpisodeCount, PropertyType.Number),
+                new Bakabase.Abstractions.Models.Domain.Property(PropertyPool.Reserved,
+                    (int) ResourceProperty.AirDate, PropertyType.DateTime),
             }.ToDictionary(d => (ResourceProperty) d.Id, d => d));
 
     /// <summary>
@@ -152,6 +160,10 @@ internal static class PropertyInternals
                 ResourceProperty.Introduction,
                 ResourceProperty.Cover,
                 ResourceProperty.Name,
+                ResourceProperty.BangumiSubjectId,
+                ResourceProperty.BangumiSubjectType,
+                ResourceProperty.EpisodeCount,
+                ResourceProperty.AirDate,
             }.ToDictionary(
                 d => (ReservedProperty) d, d => BuiltinPropertyMap[d]));
 

@@ -1,5 +1,6 @@
+using System;
 using System.Collections.Generic;
-using Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain;
+using Bakabase.Modules.ThirdParty.Abstractions.Http;
 
 namespace Bakabase.InsideWorld.Business.Components.Configurations.Models.Input;
 

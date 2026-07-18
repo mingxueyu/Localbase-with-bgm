@@ -9,4 +9,8 @@ public record ReservedPropertyValue
     public string? Introduction { get; set; }
     public List<string>? CoverPaths { get; set; }
     public string? Name { get; set; }
+    public decimal? BangumiSubjectId { get; set; }
+    public string? BangumiSubjectType { get; set; }
+    public decimal? EpisodeCount { get; set; }
+    public DateTime? AirDate { get; set; }
 }

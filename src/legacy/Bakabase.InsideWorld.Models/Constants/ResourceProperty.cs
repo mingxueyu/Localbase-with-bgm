@@ -53,5 +53,21 @@ namespace Bakabase.InsideWorld.Models.Constants
         /// matching ScoringProfiles; null when no profile has scored the resource.
         /// </summary>
         HealthScore = 28,
+        /// <summary>
+        /// Bangumi subject ID for stable cross-referencing (Decimal)
+        /// </summary>
+        BangumiSubjectId = 29,
+        /// <summary>
+        /// Bangumi subject type label: Anime/Game/Book/Music/Real (SingleChoice)
+        /// </summary>
+        BangumiSubjectType = 30,
+        /// <summary>
+        /// Total episode/volume count (Decimal)
+        /// </summary>
+        EpisodeCount = 31,
+        /// <summary>
+        /// Air/publish date (DateTime)
+        /// </summary>
+        AirDate = 32,
     }
 }

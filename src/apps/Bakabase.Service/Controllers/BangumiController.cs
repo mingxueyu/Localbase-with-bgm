@@ -1,8 +1,10 @@
+using System.Threading;
+using System.Threading.Tasks;
 using Bakabase.Abstractions.Extensions;
 using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi;
 using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api;
-using Bootstrap.Components.Models.ResponseModels;
-using Bootstrap.Components.Models.ResponseModels.Builders;
+using Bootstrap.Models.ResponseModels;
+using Bootstrap.Components.Miscellaneous.ResponseBuilders;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Bakabase.Service.Controllers;
@@ -48,7 +50,7 @@ public class BangumiController : Controller
         }
 
         var result = await _oauthService.ExchangeCodeForTokenAsync(model.Code, model.State);
-        if (result.Success)
+        if (result.IsSuccess)
         {
             return new BaseResponse();
         }

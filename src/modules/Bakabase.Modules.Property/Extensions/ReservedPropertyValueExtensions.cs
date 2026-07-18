@@ -25,7 +25,11 @@ public static class ReservedPropertyValueExtensions
             ResourceId = dbModel.ResourceId,
             Scope = dbModel.Scope,
             CoverPaths = AppDataPaths.ResolveAll(rawCovers),
-            Name = dbModel.Name
+            Name = dbModel.Name,
+            BangumiSubjectId = dbModel.BangumiSubjectId,
+            BangumiSubjectType = dbModel.BangumiSubjectType,
+            EpisodeCount = dbModel.EpisodeCount,
+            AirDate = dbModel.AirDate
         };
     }
 
@@ -41,7 +45,11 @@ public static class ReservedPropertyValueExtensions
             ResourceId = domainModel.ResourceId,
             Scope = domainModel.Scope,
             CoverPaths = coversForDb?.SerializeDbValueAsStandardValue(PropertyType.Attachment),
-            Name = domainModel.Name
+            Name = domainModel.Name,
+            BangumiSubjectId = domainModel.BangumiSubjectId,
+            BangumiSubjectType = domainModel.BangumiSubjectType,
+            EpisodeCount = domainModel.EpisodeCount,
+            AirDate = domainModel.AirDate
         };
     }
 }

@@ -20,5 +20,9 @@ public enum SearchableReservedProperty
     MediaLibraryV2 = ResourceProperty.MediaLibraryV2,
 	MediaLibraryV2Multi = ResourceProperty.MediaLibraryV2Multi,
 	Source = ResourceProperty.Source,
-	Name = ResourceProperty.Name
+	Name = ResourceProperty.Name,
+	BangumiSubjectId = ResourceProperty.BangumiSubjectId,
+	BangumiSubjectType = ResourceProperty.BangumiSubjectType,
+	EpisodeCount = ResourceProperty.EpisodeCount,
+	AirDate = ResourceProperty.AirDate
 }

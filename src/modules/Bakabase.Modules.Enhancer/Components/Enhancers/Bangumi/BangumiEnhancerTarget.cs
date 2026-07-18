@@ -41,22 +41,26 @@ public enum BangumiEnhancerTarget
 
     /// <summary>Bangumi subject ID for stable cross-referencing</summary>
     [EnhancerTarget(StandardValueType.Decimal, PropertyType.Number,
-        [EnhancerTargetOptionsItem.AutoBindProperty])]
+        [EnhancerTargetOptionsItem.AutoBindProperty],
+        reservedPropertyCandidate: ReservedProperty.BangumiSubjectId)]
     BangumiSubjectId = 8,
 
     /// <summary>Subject type (1=book, 2=anime, 3=music, 4=game, 6=real)</summary>
-    [EnhancerTarget(StandardValueType.Decimal, PropertyType.Number,
-        [EnhancerTargetOptionsItem.AutoBindProperty])]
+    [EnhancerTarget(StandardValueType.String, PropertyType.SingleChoice,
+        [EnhancerTargetOptionsItem.AutoBindProperty],
+        reservedPropertyCandidate: ReservedProperty.BangumiSubjectType)]
     SubjectType = 9,
 
     /// <summary>Total episode/volume count</summary>
     [EnhancerTarget(StandardValueType.Decimal, PropertyType.Number,
-        [EnhancerTargetOptionsItem.AutoBindProperty])]
+        [EnhancerTargetOptionsItem.AutoBindProperty],
+        reservedPropertyCandidate: ReservedProperty.EpisodeCount)]
     TotalEpisodes = 10,
 
     /// <summary>Air/publish date</summary>
     [EnhancerTarget(StandardValueType.String, PropertyType.Date,
-        [EnhancerTargetOptionsItem.AutoBindProperty])]
+        [EnhancerTargetOptionsItem.AutoBindProperty],
+        reservedPropertyCandidate: ReservedProperty.AirDate)]
     AirDate = 11,
 
     /// <summary>Rating rank on Bangumi</summary>

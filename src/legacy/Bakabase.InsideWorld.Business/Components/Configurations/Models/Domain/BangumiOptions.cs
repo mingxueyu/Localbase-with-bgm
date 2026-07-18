@@ -1,55 +1,12 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Bakabase.Modules.ThirdParty.Abstractions.Http;
-using Bootstrap.Components.Configuration.Abstractions;
+﻿// BangumiOptions moved to Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiOptions.
+// This file kept as a type-forward to avoid breaking references.
+using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi;
 
 namespace Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain
 {
-    [Options(fileKey: "third-party-bangumi")]
-    public class BangumiOptions : IThirdPartyHttpClientOptions
+    // ReSharper disable once UnusedType.Global
+    [System.Obsolete("Use Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiOptions directly.")]
+    public class BangumiOptions : Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiOptions
     {
-        public List<ThirdPartyAccount>? Accounts { get; set; }
-
-        public string? Cookie
-        {
-            get => Accounts?.FirstOrDefault()?.Cookie;
-            set
-            {
-                if (Accounts is { Count: > 0 })
-                {
-                    Accounts[0].Cookie = value;
-                }
-                else if (!string.IsNullOrEmpty(value))
-                {
-                    Accounts = [new ThirdPartyAccount { Cookie = value }];
-                }
-            }
-        }
-
-        public int MaxConcurrency { get; set; } = 1;
-        public int RequestInterval { get; set; } = 1000;
-        public string? UserAgent { get; set; }
-        public string? Referer { get; set; }
-        public Dictionary<string, string>? Headers { get; set; }
-
-        /// <summary>
-        /// Bangumi OAuth access token for the official API (api.bgm.tv/v0).
-        /// </summary>
-        public string? AccessToken { get; set; }
-
-        /// <summary>
-        /// Bangumi OAuth refresh token.
-        /// </summary>
-        public string? RefreshToken { get; set; }
-
-        /// <summary>
-        /// UTC timestamp when the access token expires.
-        /// </summary>
-        public DateTime? TokenExpiresAt { get; set; }
-
-        /// <summary>
-        /// The authenticated Bangumi user's numeric ID.
-        /// </summary>
-        public string? BgmUserId { get; set; }
     }
 }

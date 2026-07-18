@@ -12,8 +12,6 @@ using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi;
 using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models;
 using Bootstrap.Extensions;
 using Microsoft.Extensions.Logging;
-using Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain;
-using Bootstrap.Components.Configuration;
 
 namespace Bakabase.Modules.Enhancer.Components.Enhancers.Bangumi;
 
@@ -231,7 +229,7 @@ public class BangumiEnhancer(
     /// Build an info box dictionary from API's structured infobox list.
     /// </summary>
     private static Dictionary<string, List<string>>? BuildInfoBox(
-        List<Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.SubjectInfoBoxItemDto>? infobox)
+        List<global::Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.SubjectInfoBoxItemDto>? infobox)
     {
         if (infobox == null || infobox.Count == 0) return null;
 
@@ -326,8 +324,12 @@ public class BangumiEnhancer(
                 case BangumiEnhancerTarget.SubjectType:
                 {
                     if (context.SubjectType.HasValue)
-                        enhancements.Add(new EnhancementTargetValue<BangumiEnhancerTarget>(BangumiEnhancerTarget.SubjectType,
-                            null, new DecimalValueBuilder(context.SubjectType.Value)));
+                    {
+                        var label = BangumiLabelMaps.SubjectTypeLabelFromApi(context.SubjectType.Value);
+                        if (label != null)
+                            enhancements.Add(new EnhancementTargetValue<BangumiEnhancerTarget>(BangumiEnhancerTarget.SubjectType,
+                                null, new StringValueBuilder(label)));
+                    }
                     break;
                 }
                 case BangumiEnhancerTarget.TotalEpisodes:

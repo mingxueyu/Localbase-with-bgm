@@ -256,10 +256,18 @@ export type BakabaseAbstractionsModelsDomainConstantsPropertyValueScope =
   | 1009;
 
 /**
- * [12: Introduction, 13: Rating, 22: Cover, 27: Name]
+ * [12: Introduction, 13: Rating, 22: Cover, 27: Name, 29: BangumiSubjectId, 30: BangumiSubjectType, 31: EpisodeCount, 32: AirDate]
  * @format int32
  */
-export type BakabaseAbstractionsModelsDomainConstantsReservedProperty = 12 | 13 | 22 | 27;
+export type BakabaseAbstractionsModelsDomainConstantsReservedProperty =
+  | 12
+  | 13
+  | 22
+  | 27
+  | 29
+  | 30
+  | 31
+  | 32;
 
 /**
  * [1: Covers, 2: PlayableFiles, 4: ResourceMarkers]
@@ -625,6 +633,13 @@ export interface BakabaseAbstractionsModelsDomainReservedPropertyValue {
   introduction?: string;
   coverPaths?: string[];
   name?: string;
+  /** @format double */
+  bangumiSubjectId?: number;
+  bangumiSubjectType?: string;
+  /** @format double */
+  episodeCount?: number;
+  /** @format date-time */
+  airDate?: string;
 }
 
 export interface BakabaseAbstractionsModelsDomainResource {
@@ -805,7 +820,7 @@ export interface BakabaseAbstractionsModelsDomainSourceMetadataFieldInfo {
   name: string;
   /** [1: String, 2: ListString, 3: Decimal, 4: Link, 5: Boolean, 6: DateTime, 7: Time, 8: ListListString, 9: ListTag] */
   valueType: BakabaseAbstractionsModelsDomainConstantsStandardValueType;
-  /** [12: Introduction, 13: Rating, 22: Cover, 27: Name] */
+  /** [12: Introduction, 13: Rating, 22: Cover, 27: Name, 29: BangumiSubjectId, 30: BangumiSubjectType, 31: EpisodeCount, 32: AirDate] */
   recommendedReservedProperty?: BakabaseAbstractionsModelsDomainConstantsReservedProperty;
 }
 
@@ -1065,12 +1080,6 @@ export interface BakabaseAbstractionsModelsViewThirdPartyContentTrackerStatusVie
   hasUpdate: boolean;
 }
 
-/**
- * [0: Default, 1: UserConfigured, 2: Environment]
- * @format int32
- */
-export type BakabaseInfrastructuresComponentsAppModelsConstantsDataPathSource = 0 | 1 | 2;
-
 export interface BakabaseInfrastructuresComponentsAppModelsRequestModelsAppOptionsPatchRequestModel {
   language?: string;
   enablePreReleaseChannel?: boolean;
@@ -1089,11 +1098,6 @@ export interface BakabaseInfrastructuresComponentsAppModelsRequestModelsAppOptio
 
 export interface BakabaseInfrastructuresComponentsAppModelsResponseModelsAppInfo {
   appDataPath: string;
-  anchorPath: string;
-  defaultDataPath: string;
-  /** [0: Default, 1: UserConfigured, 2: Environment] */
-  dataPathSource: BakabaseInfrastructuresComponentsAppModelsConstantsDataPathSource;
-  envVarName: string;
   coreVersion: string;
   logPath?: string;
   backupPath: string;
@@ -1101,12 +1105,10 @@ export interface BakabaseInfrastructuresComponentsAppModelsResponseModelsAppInfo
   dataPath: string;
   notAcceptTerms: boolean;
   needRestart: boolean;
-  mayHaveLegacyData: boolean;
-  dataInInstallRoot: boolean;
 }
 
 /**
- * [0: None, 1: RelativePath, 2: InvalidChars, 3: SameAsCurrent, 4: InsideInstall, 5: CircularContainment, 6: SystemPath, 7: NoWritePermission, 8: InsufficientSpace]
+ * [0: None, 1: RelativePath, 2: SameAsCurrent, 3: CircularContainment, 4: InsideInstall, 5: InsufficientSpace, 6: SystemPath, 7: NoWritePermission]
  * @format int32
  */
 export type BakabaseInfrastructuresComponentsAppRelocationDataPathValidatorRefusalReason =
@@ -1117,20 +1119,19 @@ export type BakabaseInfrastructuresComponentsAppRelocationDataPathValidatorRefus
   | 4
   | 5
   | 6
-  | 7
-  | 8;
+  | 7;
 
 /**
- * [0: NeedsCopy, 1: HasBakabaseData]
+ * [0: Unknown, 1: NeedsCopy, 2: HasBakabaseData]
  * @format int32
  */
-export type BakabaseInfrastructuresComponentsAppRelocationDataPathValidatorTargetState = 0 | 1;
+export type BakabaseInfrastructuresComponentsAppRelocationDataPathValidatorTargetState = 0 | 1 | 2;
 
 /**
- * [1: UseTarget, 3: MergeOverwrite]
+ * [1: UseTarget, 2: MergeOverwrite]
  * @format int32
  */
-export type BakabaseInfrastructuresComponentsAppRelocationRelocationMode = 1 | 3;
+export type BakabaseInfrastructuresComponentsAppRelocationRelocationMode = 1 | 2;
 
 export interface BakabaseInfrastructuresComponentsAppUpgradeAbstractionsAppVersionInfo {
   version: string;
@@ -1144,6 +1145,8 @@ export interface BakabaseInfrastructuresComponentsAppUpgradeAbstractionsAppVersi
   osArchitecture: SystemRuntimeInteropServicesArchitecture;
   name: string;
   url: string;
+  /** @format int64 */
+  size: number;
 }
 
 export interface BakabaseInfrastructuresComponentsConfigurationsAppAppOptions {
@@ -1152,6 +1155,7 @@ export interface BakabaseInfrastructuresComponentsConfigurationsAppAppOptions {
   enablePreReleaseChannel: boolean;
   enableAnonymousDataTracking: boolean;
   wwwRootPath: string;
+  dataPath?: string;
   prevDataPath: string;
   /** [0: Prompt, 1: Exit, 2: Minimize, 1000: Cancel] */
   closeBehavior: BakabaseInfrastructuresComponentsGuiCloseBehavior;
@@ -1165,9 +1169,9 @@ export interface BakabaseInfrastructuresComponentsConfigurationsAppAppOptions {
   /** @format int32 */
   effectiveMaxParallelism: number;
   timeZoneId?: string;
+  effectiveTimeZone: SystemTimeZoneInfo;
   /** @format date-time */
   legacyInstallNoticeDismissedAt?: string;
-  effectiveTimeZone: SystemTimeZoneInfo;
 }
 
 /**
@@ -1223,7 +1227,7 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomain
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomainBangumiOptions {
-  accounts?: BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomainThirdPartyAccount[];
+  accounts?: BakabaseModulesThirdPartyAbstractionsHttpThirdPartyAccount[];
   cookie?: string;
   /** @format int32 */
   maxConcurrency: number;
@@ -1232,6 +1236,11 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomain
   userAgent?: string;
   referer?: string;
   headers?: Record<string, string>;
+  accessToken?: string;
+  refreshToken?: string;
+  /** @format date-time */
+  tokenExpiresAt?: string;
+  bgmUserId?: string;
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomainBilibiliOptions {
@@ -1496,7 +1505,7 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputA
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputBangumiOptionsPatchInputModel {
-  accounts?: BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomainThirdPartyAccount[];
+  accounts?: BakabaseModulesThirdPartyAbstractionsHttpThirdPartyAccount[];
   /** @format int32 */
   maxConcurrency?: number;
   /** @format int32 */
@@ -1505,6 +1514,11 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputB
   userAgent?: string;
   referer?: string;
   headers?: Record<string, string>;
+  accessToken?: string;
+  refreshToken?: string;
+  /** @format date-time */
+  tokenExpiresAt?: string;
+  bgmUserId?: string;
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputBilibiliOptionsPatchInputModel {
@@ -3444,7 +3458,7 @@ export interface BakabaseModulesEnhancerAbstractionsComponentsIEnhancerTargetDes
   description?: string;
   optionsItems?: number[];
   enhancementConverter?: BakabaseModulesEnhancerAbstractionsComponentsIEnhancementConverter;
-  /** [12: Introduction, 13: Rating, 22: Cover, 27: Name] */
+  /** [12: Introduction, 13: Rating, 22: Cover, 27: Name, 29: BangumiSubjectId, 30: BangumiSubjectType, 31: EpisodeCount, 32: AirDate] */
   reservedPropertyCandidate?: BakabaseAbstractionsModelsDomainConstantsReservedProperty;
 }
 
@@ -4004,9 +4018,94 @@ export interface BakabaseModulesSubscriptionAbstractionsModelsViewSubscriptionVi
   targetSummary?: string;
 }
 
+export interface BakabaseModulesThirdPartyAbstractionsHttpThirdPartyAccount {
+  name?: string;
+  cookie?: string;
+  userAgent?: string;
+  tlsPreset?: string;
+}
+
 export interface BakabaseModulesThirdPartyHelpersTlsPresetInfo {
   id: string;
   label: string;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiCalendarItemDto {
+  weekday?: BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiWeekdayDto;
+  items: BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiSubjectSmallDto[];
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiSubjectImageDto {
+  large: string;
+  common: string;
+  medium: string;
+  small: string;
+  grid: string;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiSubjectSmallDto {
+  /** @format int32 */
+  id: number;
+  name: string;
+  name_cn: string;
+  /** @format int32 */
+  type: number;
+  images?: BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiSubjectImageDto;
+  /** @format double */
+  score?: number;
+  /** @format int32 */
+  eps: number;
+  air_date?: string;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserAvatarDto {
+  large: string;
+  medium: string;
+  small: string;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserDto {
+  /** @format int32 */
+  id: number;
+  username: string;
+  nickname: string;
+  sign?: string;
+  avatar?: BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserAvatarDto;
+  reg_time?: string;
+  /** @format int32 */
+  user_group: number;
+  stats?: BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserStatsDto;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserStatsDto {
+  /** @format int32 */
+  collections: number;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiWeekdayDto {
+  en?: string;
+  cn?: string;
+  ja?: string;
+  /** @format int32 */
+  id: number;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiOAuthStatus {
+  isAuthenticated: boolean;
+  hasRefreshToken: boolean;
+  bgmUserId?: string;
+  /** @format date-time */
+  tokenExpiresAt?: string;
+  isExpired: boolean;
+}
+
+export interface BakabaseModulesThirdPartyThirdPartiesBangumiOAuthTokenResult {
+  isSuccess: boolean;
+  errorMessage?: string;
+  accessToken?: string;
+  refreshToken?: string;
+  /** @format int32 */
+  userId?: number;
 }
 
 export interface BakabaseModulesThirdPartyThirdPartiesBilibiliModelsFavorites {
@@ -4170,7 +4269,7 @@ export interface BakabaseModulesWorkflowAbstractionsModelsViewWorkflowTriggerDes
 
 export interface BakabaseServiceControllersAppDataPathControllerRelocateRequest {
   targetPath: string;
-  /** [1: UseTarget, 3: MergeOverwrite] */
+  /** [1: UseTarget, 2: MergeOverwrite] */
   mode: BakabaseInfrastructuresComponentsAppRelocationRelocationMode;
 }
 
@@ -4180,9 +4279,9 @@ export interface BakabaseServiceControllersAppDataPathControllerValidateRequest 
 
 export interface BakabaseServiceControllersAppDataPathControllerValidateResponse {
   valid: boolean;
-  /** [0: None, 1: RelativePath, 2: InvalidChars, 3: SameAsCurrent, 4: InsideInstall, 5: CircularContainment, 6: SystemPath, 7: NoWritePermission, 8: InsufficientSpace] */
+  /** [0: None, 1: RelativePath, 2: SameAsCurrent, 3: CircularContainment, 4: InsideInstall, 5: InsufficientSpace, 6: SystemPath, 7: NoWritePermission] */
   reason: BakabaseInfrastructuresComponentsAppRelocationDataPathValidatorRefusalReason;
-  /** [0: NeedsCopy, 1: HasBakabaseData] */
+  /** [0: Unknown, 1: NeedsCopy, 2: HasBakabaseData] */
   targetState: BakabaseInfrastructuresComponentsAppRelocationDataPathValidatorTargetState;
   targetAppVersion?: string;
   /** @format int64 */
@@ -4242,6 +4341,15 @@ export interface BakabaseServiceControllersEnsureMappingsInput {
 export interface BakabaseServiceControllersMediaLibraryStatistics {
   /** @format int32 */
   totalResourceCount: number;
+}
+
+export interface BakabaseServiceControllersOAuthExchangeInput {
+  code: string;
+  state?: string;
+}
+
+export interface BakabaseServiceControllersOAuthTokenInput {
+  accessToken: string;
 }
 
 export interface BakabaseServiceControllersPathMarkSyncStatusResponse {
@@ -5246,6 +5354,13 @@ export interface BootstrapModelsResponseModelsListResponse1BakabaseModulesSubscr
   data?: BakabaseModulesSubscriptionAbstractionsModelsViewSubscriptionViewModel[];
 }
 
+export interface BootstrapModelsResponseModelsListResponse1BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiCalendarItemDto {
+  /** @format int32 */
+  code: number;
+  message?: string;
+  data?: BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiCalendarItemDto[];
+}
+
 export interface BootstrapModelsResponseModelsListResponse1BakabaseModulesThirdPartyThirdPartiesBilibiliModelsFavorites {
   /** @format int32 */
   code: number;
@@ -6143,6 +6258,27 @@ export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesS
   code: number;
   message?: string;
   data?: BakabaseModulesSubscriptionAbstractionsModelsViewSubscriptionViewModel;
+}
+
+export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserDto {
+  /** @format int32 */
+  code: number;
+  message?: string;
+  data?: BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserDto;
+}
+
+export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesThirdPartyThirdPartiesBangumiOAuthStatus {
+  /** @format int32 */
+  code: number;
+  message?: string;
+  data?: BakabaseModulesThirdPartyThirdPartiesBangumiOAuthStatus;
+}
+
+export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesThirdPartyThirdPartiesBangumiOAuthTokenResult {
+  /** @format int32 */
+  code: number;
+  message?: string;
+  data?: BakabaseModulesThirdPartyThirdPartiesBangumiOAuthTokenResult;
 }
 
 export interface BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesWorkflowAbstractionsModelsViewWorkflowDefinitionViewModel {
@@ -9294,6 +9430,237 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         format: "json",
         ...params,
       }),
+  };
+  bangumi = {
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name OauthAuthorizeUrlList
+     * @request GET:/bangumi/oauth/authorize-url
+     */
+    oauthAuthorizeUrlList: (params: RequestParams = {}) =>
+      this.request<BootstrapModelsResponseModelsSingletonResponse1SystemString, any>({
+        path: `/bangumi/oauth/authorize-url`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for oauthAuthorizeUrlList
+     * @name oauthAuthorizeUrlListUrl
+     */
+    oauthAuthorizeUrlListUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/oauth/authorize-url`;
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name OauthExchangeCreate
+     * @request POST:/bangumi/oauth/exchange
+     */
+    oauthExchangeCreate: (
+      data: BakabaseServiceControllersOAuthExchangeInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<BootstrapModelsResponseModelsBaseResponse, any>({
+        path: `/bangumi/oauth/exchange`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for oauthExchangeCreate
+     * @name oauthExchangeCreateUrl
+     */
+    oauthExchangeCreateUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/oauth/exchange`;
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name OauthStatusList
+     * @request GET:/bangumi/oauth/status
+     */
+    oauthStatusList: (params: RequestParams = {}) =>
+      this.request<
+        BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesThirdPartyThirdPartiesBangumiOAuthStatus,
+        any
+      >({
+        path: `/bangumi/oauth/status`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for oauthStatusList
+     * @name oauthStatusListUrl
+     */
+    oauthStatusListUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/oauth/status`;
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name OauthLogoutCreate
+     * @request POST:/bangumi/oauth/logout
+     */
+    oauthLogoutCreate: (params: RequestParams = {}) =>
+      this.request<BootstrapModelsResponseModelsBaseResponse, any>({
+        path: `/bangumi/oauth/logout`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for oauthLogoutCreate
+     * @name oauthLogoutCreateUrl
+     */
+    oauthLogoutCreateUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/oauth/logout`;
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name OauthTokenCreate
+     * @request POST:/bangumi/oauth/token
+     */
+    oauthTokenCreate: (
+      data: BakabaseServiceControllersOAuthTokenInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<BootstrapModelsResponseModelsBaseResponse, any>({
+        path: `/bangumi/oauth/token`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for oauthTokenCreate
+     * @name oauthTokenCreateUrl
+     */
+    oauthTokenCreateUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/oauth/token`;
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name OauthRefreshCreate
+     * @request POST:/bangumi/oauth/refresh
+     */
+    oauthRefreshCreate: (params: RequestParams = {}) =>
+      this.request<
+        BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesThirdPartyThirdPartiesBangumiOAuthTokenResult,
+        any
+      >({
+        path: `/bangumi/oauth/refresh`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for oauthRefreshCreate
+     * @name oauthRefreshCreateUrl
+     */
+    oauthRefreshCreateUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/oauth/refresh`;
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name GetBangumi
+     * @request GET:/bangumi/me
+     */
+    getBangumi: (params: RequestParams = {}) =>
+      this.request<
+        BootstrapModelsResponseModelsSingletonResponse1BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiUserDto,
+        any
+      >({
+        path: `/bangumi/me`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for getBangumi
+     * @name getBangumiUrl
+     */
+    getBangumiUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/me`;
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Bangumi
+     * @name CalendarList
+     * @request GET:/bangumi/calendar
+     */
+    calendarList: (params: RequestParams = {}) =>
+      this.request<
+        BootstrapModelsResponseModelsListResponse1BakabaseModulesThirdPartyThirdPartiesBangumiModelsApiCalendarItemDto,
+        any
+      >({
+        path: `/bangumi/calendar`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for calendarList
+     * @name calendarListUrl
+     */
+    calendarListUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/bangumi/calendar`;
+      
+      return baseUrl + path;
+    },
   };
   bilibili = {
     /**
