@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
+using Bakabase.Infrastructures.Components.App.Upgrade.Adapters;
+
 namespace Bakabase.Infrastructures.Components.App.Upgrade.Abstractions
 {
     public static class ServiceCollectionExtensions
@@ -16,6 +18,7 @@ namespace Bakabase.Infrastructures.Components.App.Upgrade.Abstractions
         {
             return services
                 .AddSingleton<OssDownloader>()
+                .AddSingleton<IBakabaseUpdater, NullBakabaseUpdater>()
                 .AddSingleton<AppUpdater>();
             // .AddSingleton<UpdaterUpdater>();
         }
