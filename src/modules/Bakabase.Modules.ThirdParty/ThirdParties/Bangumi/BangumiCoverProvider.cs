@@ -1,4 +1,5 @@
 using System.Net;
+using Bakabase.Abstractions.Components.Configuration;
 using Bakabase.Abstractions.Components.FileSystem;
 using Bakabase.Abstractions.Models.Domain;
 using Bakabase.Abstractions.Models.Domain.Constants;
@@ -95,7 +96,7 @@ public class BangumiCoverProvider : ICoverProvider
         Directory.CreateDirectory(coverDir);
 
         var localPaths = new List<string>();
-        var httpClient = _httpClientFactory.CreateClient("BangumiCover");
+        var httpClient = _httpClientFactory.CreateClient(InternalOptions.HttpClientNames.Bangumi);
         for (var i = 0; i < link.CoverUrls.Count; i++)
         {
             var url = link.CoverUrls[i];

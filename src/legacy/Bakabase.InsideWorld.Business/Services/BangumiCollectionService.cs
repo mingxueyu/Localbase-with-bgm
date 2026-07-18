@@ -68,6 +68,16 @@ public class BangumiCollectionService(
             }
         }
 
+        // bgm.tv v0 rejects "-" as the username on /v0/users/{username}/collections
+        // (404), so resolve the authenticated user's real username first.
+        var me = await apiClient.GetMe(ct);
+        if (string.IsNullOrEmpty(me?.Username))
+        {
+            logger.LogWarning("Failed to resolve Bangumi username, skipping collection sync");
+            return;
+        }
+        var username = me.Username;
+
         var subjectTypes = options.SyncSubjectTypes;
         var typesToSync = (subjectTypes is { Count: > 0 }
             ? subjectTypes
@@ -86,7 +96,7 @@ public class BangumiCollectionService(
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
-                var page = await apiClient.GetUserCollections("-", subjectType, null, limit, offset, ct);
+                var page = await apiClient.GetUserCollections(username, subjectType, null, limit, offset, ct);
                 if (page?.Data == null || page.Data.Count == 0) break;
 
                 foreach (var col in page.Data)

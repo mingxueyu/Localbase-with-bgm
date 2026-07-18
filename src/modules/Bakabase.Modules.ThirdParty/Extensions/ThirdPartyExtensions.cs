@@ -64,7 +64,7 @@ public static class ThirdPartyExtensions
 
         // Bangumi official API client (api.bgm.tv/v0) with OAuth Bearer token auth
         services.AddBakabaseHttpClient<BangumiApiHttpMessageHandler>(
-            InternalOptions.HttpClientNames.BangumiApi);
+            InternalOptions.HttpClientNames.BangumiApi, new Uri("https://api.bgm.tv"));
         services.TryAddSingleton<BangumiApiClient>();
         services.TryAddSingleton<BangumiOAuthService>();
 

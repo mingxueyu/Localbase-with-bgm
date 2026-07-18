@@ -16,12 +16,19 @@ public static class ServiceCollectionExtensions
     }
 
     public static IServiceCollection AddBakabaseHttpClient<THttpClientHandler>(this IServiceCollection services,
-        string name) where THttpClientHandler : HttpClientHandler
+        string name, Uri? baseAddress = null) where THttpClientHandler : HttpClientHandler
     {
         services.TryAddSingleton<THttpClientHandler>();
         services.TryAddTransient<HttpInteractionCaptureHandler>();
         services.AddHttpClient(name,
-                t => { t.DefaultRequestHeaders.Add("User-Agent", InternalOptions.DefaultHttpUserAgent); })
+                t =>
+                {
+                    t.DefaultRequestHeaders.Add("User-Agent", InternalOptions.DefaultHttpUserAgent);
+                    if (baseAddress != null)
+                    {
+                        t.BaseAddress = baseAddress;
+                    }
+                })
             // todo: let http client factory handle its lifetime automatically after changing queue mechanism of inside world handler
             .SetHandlerLifetime(TimeSpan.FromDays(30))
             .ConfigurePrimaryHttpMessageHandler(sp => sp.GetRequiredService<THttpClientHandler>())
