@@ -29,6 +29,19 @@ public class BangumiApiClient : BakabaseHttpClient
     {
     }
 
+    /// <summary>
+    /// Creates a StringContent with JSON body and Content-Type "application/json"
+    /// (without charset=utf-8). The Bangumi API CDN edge rejects charset on mutation
+    /// endpoints (POST/PATCH to /v0/users/-/collections/*).
+    /// </summary>
+    private static StringContent CreateJsonContent<T>(T value)
+    {
+        var json = JsonSerializer.Serialize(value, JsonOptions);
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+        content.Headers.ContentType!.CharSet = null;
+        return content;
+    }
+
     #region Subjects (条目)
 
     /// <summary>
@@ -47,7 +60,7 @@ public class BangumiApiClient : BakabaseHttpClient
         };
 
         var query = $"?limit={limit}&offset={offset}";
-        var content = new StringContent(JsonSerializer.Serialize(req, JsonOptions), Encoding.UTF8, "application/json");
+        var content = CreateJsonContent(req);
         var rsp = await HttpClient.PostAsync($"/v0/search/subjects{query}", content, ct);
         rsp.EnsureSuccessStatusCode();
         return await rsp.Content.ReadFromJsonAsync<PagedDto<SubjectSmallDto>>(JsonOptions, ct);
@@ -187,15 +200,19 @@ public class BangumiApiClient : BakabaseHttpClient
     public async Task SetCollection(int subjectId, CollectionPayload payload, bool isUpdate = false,
         CancellationToken ct = default)
     {
-        var method = isUpdate ? "PATCH" : "POST";
-        var request = new HttpRequestMessage(new HttpMethod(method),
-            $"/v0/users/-/collections/{subjectId}")
+        var content = CreateJsonContent(payload);
+        var url = $"/v0/users/-/collections/{subjectId}";
+        if (isUpdate)
         {
-            Content = new StringContent(JsonSerializer.Serialize(payload, JsonOptions), Encoding.UTF8,
-                "application/json")
-        };
-        var rsp = await HttpClient.SendAsync(request, ct);
-        rsp.EnsureSuccessStatusCode();
+            var request = new HttpRequestMessage(HttpMethod.Patch, url) { Content = content };
+            var rsp = await HttpClient.SendAsync(request, ct);
+            rsp.EnsureSuccessStatusCode();
+        }
+        else
+        {
+            var rsp = await HttpClient.PostAsync(url, content, ct);
+            rsp.EnsureSuccessStatusCode();
+        }
     }
 
     /// <summary>
@@ -219,11 +236,11 @@ public class BangumiApiClient : BakabaseHttpClient
         CancellationToken ct = default)
     {
         var payload = new { episode_id = episodeIds, type = (int)type };
+        var content = CreateJsonContent(payload);
         var request = new HttpRequestMessage(HttpMethod.Patch,
             $"/v0/users/-/collections/{subjectId}/episodes")
         {
-            Content = new StringContent(JsonSerializer.Serialize(payload, JsonOptions), Encoding.UTF8,
-                "application/json")
+            Content = content
         };
         var rsp = await HttpClient.SendAsync(request, ct);
         rsp.EnsureSuccessStatusCode();
