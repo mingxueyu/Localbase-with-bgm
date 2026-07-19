@@ -1117,6 +1117,12 @@ export interface BakabaseAbstractionsModelsViewThirdPartyContentTrackerStatusVie
   hasUpdate: boolean;
 }
 
+/**
+ * [0: Default, 1: UserConfigured, 2: Environment]
+ * @format int32
+ */
+export type BakabaseInfrastructuresComponentsAppDataPathSource = 0 | 1 | 2;
+
 export interface BakabaseInfrastructuresComponentsAppModelsRequestModelsAppOptionsPatchRequestModel {
   language?: string;
   enablePreReleaseChannel?: boolean;
@@ -1135,6 +1141,11 @@ export interface BakabaseInfrastructuresComponentsAppModelsRequestModelsAppOptio
 
 export interface BakabaseInfrastructuresComponentsAppModelsResponseModelsAppInfo {
   appDataPath: string;
+  anchorPath: string;
+  defaultDataPath: string;
+  /** [0: Default, 1: UserConfigured, 2: Environment] */
+  dataPathSource: BakabaseInfrastructuresComponentsAppDataPathSource;
+  envVarName: string;
   coreVersion: string;
   logPath?: string;
   backupPath: string;
@@ -1142,6 +1153,8 @@ export interface BakabaseInfrastructuresComponentsAppModelsResponseModelsAppInfo
   dataPath: string;
   notAcceptTerms: boolean;
   needRestart: boolean;
+  mayHaveLegacyData: boolean;
+  dataInInstallRoot: boolean;
 }
 
 /**

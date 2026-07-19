@@ -292,13 +292,19 @@ namespace Bakabase.Infrastructures.Components.App
         public AppInfo AppInfo => new()
         {
             AppDataPath = AppDataDirectory,
+            AnchorPath = AnchorPath,
+            DefaultDataPath = DefaultAppDataDirectory,
+            DataPathSource = DataPathSource,
+            EnvVarName = "BAKABASE_DATA_DIR",
             CoreVersion = CoreVersion.ToString(),
             LogPath = LogPath,
             BackupPath = DataBackupDirectory,
             NotAcceptTerms = NotAcceptTerms,
             NeedRestart = NeedRestart,
             TempFilesPath = TempFilesPath,
-            DataPath = DataFilesPath
+            DataPath = DataFilesPath,
+            MayHaveLegacyData = false,
+            DataInInstallRoot = false
         };
     }
 }

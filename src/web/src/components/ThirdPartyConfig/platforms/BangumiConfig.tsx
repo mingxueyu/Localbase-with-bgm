@@ -374,8 +374,8 @@ export const BangumiConfigPanel: FC<BangumiConfigPanelProps> = ({ fields = "all"
         content: (
           <div className="space-y-4">
             <AutoSyncPanel
-              autoSyncIntervalMinutes={(bangumiOptions as any)?.collectionSyncIntervalMinutes}
-              onSave={(v) => patch({ collectionSyncIntervalMinutes: v ?? 0 } as any)}
+              autoSyncIntervalMinutes={bangumiOptions?.collectionSyncIntervalMinutes}
+              onSave={(v) => patch({ collectionSyncIntervalMinutes: v ?? 0 })}
             />
             <Button
               color="primary"
