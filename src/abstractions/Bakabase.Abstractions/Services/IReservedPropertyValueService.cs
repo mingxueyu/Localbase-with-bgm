@@ -17,6 +17,8 @@ public interface IReservedPropertyValueService
         Expression<Func<Bakabase.Abstractions.Models.Db.ReservedPropertyValue, bool>>? selector = null,
         bool asNoTracking = true);
 
+    Task<BaseResponse> RemoveByResourceIds(IEnumerable<int> resourceIds);
+
     // Task<int> Count(Func<ResourceReservedPropertyValue, bool> selector = null);
     //
     // /// <summary>

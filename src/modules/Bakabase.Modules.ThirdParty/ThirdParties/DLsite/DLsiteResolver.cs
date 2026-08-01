@@ -18,7 +18,7 @@ public class DLsiteResolver : IResourceResolver
     private readonly IResourceSourceLinkService _sourceLinkService;
     private readonly DLsiteClient _dlsiteClient;
     private readonly ILogger<DLsiteResolver> _logger;
-    private static readonly Regex WorkIdPattern = new(@"\b[RBV]J\d{6,8}\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex WorkIdPattern = DLsiteWorkIdPatterns.Resolver;
 
     public DLsiteResolver(IDLsiteWorkService workService, DLsiteClient dlsiteClient, ILogger<DLsiteResolver> logger, IResourceSourceLinkService sourceLinkService)
     {
@@ -140,12 +140,24 @@ public class DLsiteResolver : IResourceResolver
             .Select(l => l.SourceKey.ToUpperInvariant())
             .ToHashSet();
 
+        // R1: A DLsiteWork row OCCUPIES an RJ when it is already bound to a resource, or when it
+        // has an official downloaded local path. In both cases a local (pirate) copy must not claim it.
+        var occupyingRjs = (await _workService.GetByWorkIds(candidates.Select(c => c.SourceKey.ToUpperInvariant()).ToHashSet()))
+            .Where(w => w.ResourceId != null || (w.IsDownloaded && !string.IsNullOrEmpty(w.LocalPath)))
+            .Select(w => w.WorkId.ToUpperInvariant())
+            .ToHashSet();
+
         var claimed = 0; var ambiguous = 0; var skipped = 0;
         foreach (var rjGroup in candidates.GroupBy(c => c.SourceKey.ToUpperInvariant()))
         {
             ct.ThrowIfCancellationRequested();
             var rj = rjGroup.Key;
             if (claimedRjs.Contains(rj)) { skipped++; continue; }  // 幂等 + 跨资源去重
+            if (occupyingRjs.Contains(rj))
+            {
+                skipped++;
+                continue;
+            }
             var distinctResources = rjGroup.Select(c => c.OriginalResource).DistinctBy(r => r.Id).ToList();
             if (distinctResources.Count != 1)
             {

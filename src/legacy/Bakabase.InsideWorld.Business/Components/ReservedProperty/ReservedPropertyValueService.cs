@@ -43,6 +43,12 @@ public class ReservedPropertyValueService(
         return data.Select(d => d.ToDomainModel()).ToList();
     }
 
+    public async Task<BaseResponse> RemoveByResourceIds(IEnumerable<int> resourceIds)
+    {
+        var idSet = resourceIds.ToHashSet();
+        return await orm.RemoveAll(x => idSet.Contains(x.ResourceId));
+    }
+
     public async Task<SingletonResponse<ReservedPropertyValue>> Add(ReservedPropertyValue resource)
     {
         var rsp = new SingletonResponse<ReservedPropertyValue>((await orm.Add(resource.ToDbModel())).Data.ToDomainModel());

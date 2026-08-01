@@ -92,4 +92,17 @@ public sealed class ReservedPropertyValueServiceTests
         ]);
         Assert.AreEqual(2, (await _service.GetAll()).Count);
     }
+
+    [TestMethod]
+    public async Task RemoveByResourceIds_DeletesMatchingRows()
+    {
+        await _service.Add(new ReservedPropertyValue { ResourceId = 1, Scope = 1, Rating = 1m });
+        await _service.Add(new ReservedPropertyValue { ResourceId = 2, Scope = 1, Rating = 2m });
+
+        await _service.RemoveByResourceIds([1]);
+
+        var remaining = await _service.GetAll();
+        Assert.AreEqual(1, remaining.Count);
+        Assert.AreEqual(2, remaining[0].ResourceId);
+    }
 }

@@ -193,6 +193,30 @@ public class DLsiteWorkService(
         }
     }
 
+    public async Task DeleteOrUnbindByResourceIds(IEnumerable<int> resourceIds)
+    {
+        var idSet = resourceIds.ToHashSet();
+        var boundWorks = await orm.GetAll(x => x.ResourceId != null && idSet.Contains(x.ResourceId.Value));
+
+        var toDelete = boundWorks.Where(x => !x.IsPurchased).ToList();
+        if (toDelete.Count > 0)
+        {
+            await orm.RemoveRange(toDelete);
+        }
+
+        var toUnbind = boundWorks.Where(x => x.IsPurchased).ToList();
+        if (toUnbind.Count > 0)
+        {
+            foreach (var w in toUnbind)
+            {
+                w.ResourceId = null;
+                w.UpdatedAt = DateTime.Now;
+            }
+
+            await orm.UpdateRange(toUnbind);
+        }
+    }
+
     public async Task SyncFromApi(Func<int, int, Task>? onProgress = null, CancellationToken ct = default)
     {
         var accounts = DLsiteOptionsValue.Accounts;
@@ -757,8 +781,7 @@ public class DLsiteWorkService(
         return false;
     }
 
-    private static readonly System.Text.RegularExpressions.Regex WorkIdPattern =
-        new(@"^[Rr][JjEeBbVv]\d{6,8}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex WorkIdPattern = DLsiteWorkIdPatterns.DirectoryName;
 
     public async Task<int> ScanFolder(string folderPath, Func<int, int, Task>? onProgress = null, CancellationToken ct = default)
     {

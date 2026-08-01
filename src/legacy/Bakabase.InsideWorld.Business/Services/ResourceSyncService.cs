@@ -359,7 +359,7 @@ public class ResourceSyncService : ScopedService
             && ctx.IdToResource.TryGetValue(linkedResourceId, out var linkedResource))
         {
             var newPath = isVirtual ? entry.LocalPath : entry.EffectivePath;
-            if (newPath != linkedResource.Path)
+            if (!string.IsNullOrEmpty(newPath) && newPath != linkedResource.Path)
             {
                 linkedResource.Path = newPath;
                 linkedResource.UpdatedAt = DateTime.Now;

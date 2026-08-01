@@ -2407,6 +2407,10 @@ namespace Bakabase.InsideWorld.Business.Services
             await sourceLinkService.DeleteByResourceIds(ids);
             var scopePreferenceService = GetRequiredService<IPropertyValueScopePreferenceService>();
             await scopePreferenceService.RemoveByResourceIds(ids);
+            // R3: cascade reserved-property values and DLsite work bindings.
+            await _reservedPropertyValueService.RemoveByResourceIds(ids);
+            var dlsiteWorkService = GetRequiredService<IDLsiteWorkService>();
+            await dlsiteWorkService.DeleteOrUnbindByResourceIds(ids);
         }
 
         public string BuildDisplayNameForResource(Resource resource, string template,
