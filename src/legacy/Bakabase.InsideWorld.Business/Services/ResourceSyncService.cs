@@ -95,6 +95,15 @@ public class ResourceSyncService : ScopedService
         var ctx = new ResourceSyncContext();
         ctx.BuildIndexes(allResources, allSourceLinks);
 
+        // Migrate local resources with RJ codes to DLsite source (Route A)
+        if (source == ResourceSource.DLsite)
+        {
+            var fsResources = allResources
+                .Where(r => !string.IsNullOrEmpty(r.Path) && !IsVirtualPath(r.Path)).ToList();
+            var candidates = await resolver.IdentifyMigrationCandidates(fsResources, ct);
+            if (candidates.Count > 0) await resolver.MigrateResources(candidates, ct);
+        }
+
         List<DiscoveredResourceEntry> discoveredEntries;
 
         if (source == ResourceSource.PathMark)

@@ -809,6 +809,27 @@ public class DLsiteWorkService(
         return matched;
     }
 
+    public async Task ClaimLocalPath(string workId, string localPath, int resourceId)
+    {
+        var existing = await GetByWorkId(workId);
+        if (existing == null)
+        {
+            await orm.Add(new DLsiteWorkDbModel
+            {
+                WorkId = workId, IsPurchased = false, IsDownloaded = true,
+                LocalPath = localPath, ResourceId = resourceId,
+                CreatedAt = DateTime.Now, UpdatedAt = DateTime.Now
+            });
+        }
+        else if (!existing.IsDownloaded || string.IsNullOrEmpty(existing.LocalPath))
+        {
+            existing.IsDownloaded = true; existing.LocalPath = localPath;
+            existing.ResourceId = resourceId; existing.UpdatedAt = DateTime.Now;
+            await orm.Update(existing);
+        }
+        // 已下载/已有 LocalPath 的 work：不动（官方下载路径优先，不覆盖为盗版路径）
+    }
+
     public async Task<int> ScanConfiguredFolders(Func<int, int, Task>? onProgress = null, CancellationToken ct = default)
     {
         var folders = DLsiteOptionsValue.ScanFolders;

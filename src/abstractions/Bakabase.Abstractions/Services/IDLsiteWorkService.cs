@@ -20,6 +20,7 @@ public interface IDLsiteWorkService
     List<string> FindPlayableFiles(string localPath, string? workType);
     Task<int> ScanFolder(string folderPath, Func<int, int, Task>? onProgress = null, CancellationToken ct = default);
     Task<int> ScanConfiguredFolders(Func<int, int, Task>? onProgress = null, CancellationToken ct = default);
+    Task ClaimLocalPath(string workId, string localPath, int resourceId);
     Task SetHidden(string workId, bool isHidden);
     Task SetUseLocaleEmulator(string workId, bool useLocaleEmulator);
     Task<string?> FetchDrmKey(string workId, CancellationToken ct = default);

@@ -15,15 +15,17 @@ namespace Bakabase.Modules.ThirdParty.ThirdParties.DLsite;
 public class DLsiteResolver : IResourceResolver
 {
     private readonly IDLsiteWorkService _workService;
+    private readonly IResourceSourceLinkService _sourceLinkService;
     private readonly DLsiteClient _dlsiteClient;
     private readonly ILogger<DLsiteResolver> _logger;
-    private static readonly Regex WorkIdPattern = new(@"[RBV]J\d+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex WorkIdPattern = new(@"\b[RBV]J\d{6,8}\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    public DLsiteResolver(IDLsiteWorkService workService, DLsiteClient dlsiteClient, ILogger<DLsiteResolver> logger)
+    public DLsiteResolver(IDLsiteWorkService workService, DLsiteClient dlsiteClient, ILogger<DLsiteResolver> logger, IResourceSourceLinkService sourceLinkService)
     {
         _workService = workService;
         _dlsiteClient = dlsiteClient;
         _logger = logger;
+        _sourceLinkService = sourceLinkService;
     }
 
     public ResourceSource Source => ResourceSource.DLsite;
@@ -44,7 +46,7 @@ public class DLsiteResolver : IResourceResolver
             resources.Add(new ResolvedResource
             {
                 SourceKey = work.WorkId,
-                DisplayName = work.Title ?? work.WorkId,
+                DisplayName = work.Title,
                 Path = work.IsDownloaded ? work.LocalPath : null,
                 Source = ResourceSource.DLsite,
                 CoverUrls = coverUrls
@@ -105,6 +107,8 @@ public class DLsiteResolver : IResourceResolver
         foreach (var resource in fileSystemResources)
         {
             if (string.IsNullOrEmpty(resource.Path)) continue;
+            // Skip virtual paths (e.g. dlsite://RJxxx) to avoid mis-claiming resolver-created resources
+            if (resource.Path.Contains("://")) continue;
 
             // Check filename and path for DLsite Work ID pattern (RJ/BJ/VJ + digits)
             var fileName = resource.FileName ?? "";
@@ -128,10 +132,40 @@ public class DLsiteResolver : IResourceResolver
         return Task.FromResult(candidates);
     }
 
-    public Task MigrateResources(List<MigrationCandidate> candidates, CancellationToken ct)
+    public async Task MigrateResources(List<MigrationCandidate> candidates, CancellationToken ct)
     {
-        _logger.LogInformation("Migrating {Count} resources to DLsite source", candidates.Count);
-        return Task.CompletedTask;
+        var allLinks = await _sourceLinkService.GetAll();
+        var claimedRjs = allLinks
+            .Where(l => l.Source == ResourceSource.DLsite)
+            .Select(l => l.SourceKey.ToUpperInvariant())
+            .ToHashSet();
+
+        var claimed = 0; var ambiguous = 0; var skipped = 0;
+        foreach (var rjGroup in candidates.GroupBy(c => c.SourceKey.ToUpperInvariant()))
+        {
+            ct.ThrowIfCancellationRequested();
+            var rj = rjGroup.Key;
+            if (claimedRjs.Contains(rj)) { skipped++; continue; }  // 幂等 + 跨资源去重
+            var distinctResources = rjGroup.Select(c => c.OriginalResource).DistinctBy(r => r.Id).ToList();
+            if (distinctResources.Count != 1)
+            {
+                ambiguous++;
+                _logger.LogWarning("Ambiguous DLsite claim: {Count} resources match {Rj}, skipping", distinctResources.Count, rj);
+                continue;
+            }
+            var r = distinctResources[0];
+            try
+            {
+                await _workService.ClaimLocalPath(rj, r.Path!, r.Id);
+                await _sourceLinkService.Add(new ResourceSourceLink { ResourceId = r.Id, Source = ResourceSource.DLsite, SourceKey = rj });
+                claimed++;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to claim {Rj} for resource {ResourceId}, skipping", rj, r.Id);
+            }
+        }
+        _logger.LogInformation("DLsite claim: {Claimed} claimed, {Ambiguous} ambiguous, {Skipped} skipped", claimed, ambiguous, skipped);
     }
 
     public async Task<Dictionary<string, string>> GetDefaultDisplayNames(IEnumerable<string> sourceKeys)
