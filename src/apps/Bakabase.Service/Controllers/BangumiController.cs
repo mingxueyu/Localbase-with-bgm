@@ -6,6 +6,7 @@ using Bakabase.Abstractions.Components.Localization;
 using Bakabase.Abstractions.Components.Tasks;
 using Bakabase.Abstractions.Extensions;
 using Bakabase.Abstractions.Models.Db;
+using Bakabase.Abstractions.Models.Domain.Constants;
 using Bakabase.Abstractions.Services;
 using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi;
 using Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api;
@@ -22,6 +23,8 @@ namespace Bakabase.Service.Controllers;
 [Route("~/bangumi")]
 public class BangumiController : Controller
 {
+    public const string SyncTaskId = "SyncBangumi";
+
     private readonly BangumiOAuthService _oauthService;
     private readonly BangumiApiClient _apiClient;
     private readonly IBangumiCollectionService _collectionService;
@@ -173,32 +176,29 @@ public class BangumiController : Controller
     [HttpPost("collection/sync")]
     public async Task<BaseResponse> SyncCollections([FromQuery] bool refetchMetadata = false)
     {
-        await _taskManager.Enqueue(
-            BTaskBuilder.Create("SyncBangumi")
-                .Named(() => _localizer.BTask_Name("SyncBangumi"))
-                .Describe(() => _localizer.BTask_Description("SyncBangumi"))
-                .ConflictsWith("SyncBangumi")
-                .Persistent()
-                .ReplaceIfExists()
-                .Run(async args =>
-                {
-                    await using var scope = args.RootServiceProvider.CreateAsyncScope();
-                    var svc = scope.ServiceProvider.GetRequiredService<IBangumiCollectionService>();
-                    await svc.SyncFromApi(
-                        async (percentage, count) =>
+        await _taskManager.Start(SyncTaskId, () => BTaskBuilder.Create(SyncTaskId)
+            .Named(() => _localizer.BTask_Name(SyncTaskId))
+            .Describe(() => _localizer.BTask_Description(SyncTaskId))
+            .Persistent()
+            .ReplaceIfExists()
+            .Run(async args =>
+            {
+                await using var scope = args.RootServiceProvider.CreateAsyncScope();
+                var svc = scope.ServiceProvider.GetRequiredService<IBangumiCollectionService>();
+                await svc.SyncFromApi(
+                    async (percentage, count) =>
+                    {
+                        await args.UpdateTask(t =>
                         {
-                            await args.UpdateTask(t =>
-                            {
-                                t.Percentage = percentage;
-                                t.Process = count.ToString();
-                            });
-                        },
-                        args.CancellationToken);
+                            t.Percentage = percentage;
+                            t.Process = count.ToString();
+                        });
+                    },
+                    args.CancellationToken);
 
-                    var pathMarkSyncService = scope.ServiceProvider.GetRequiredService<IPathMarkSyncService>();
-                    await pathMarkSyncService.EnqueueSync(
-                        Bakabase.Abstractions.Models.Domain.Constants.ResourceSource.Bangumi);
-                }));
+                var pathMarkSyncService = scope.ServiceProvider.GetRequiredService<IPathMarkSyncService>();
+                await pathMarkSyncService.EnqueueSync(ResourceSource.Bangumi);
+            }));
         return BaseResponseBuilder.Ok;
     }
 
