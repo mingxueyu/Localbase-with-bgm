@@ -28,6 +28,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -73,6 +74,10 @@ public abstract class AppStartup<TSwaggerCustomDocumentFilter>
 
         services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
+        // Per-instance API auth token (see InstanceTokenAuthMiddleware).
+        services.AddSingleton<InstanceTokenProvider>(sp =>
+            new InstanceTokenProvider(AppDataPath, sp.GetService<ILogger<InstanceTokenProvider>>()));
+
         services.AddBootstrapSwaggerGen<TSwaggerCustomDocumentFilter>("v1", "API");
 
         services.AddSignalR(a =>
@@ -116,6 +121,14 @@ public abstract class AppStartup<TSwaggerCustomDocumentFilter>
     public virtual void Configure(IApplicationBuilder app, IHostApplicationLifetime lifetime)
     {
         app.UseBootstrapCors(ConfigureCors, app.ApplicationServices.GetRequiredService<AppContext>().ApiEndpoints);
+
+        // Security: reject cross-site browser requests to the unauthenticated local API.
+        // Must run after CORS (preflight) but before routing/endpoints.
+        app.UseMiddleware<CrossSiteOriginProtectionMiddleware>();
+
+        // Security: require the per-instance token on all API requests (closes the no-cors
+        // GET vector the origin guard cannot see). Also after CORS so preflights pass through.
+        app.UseMiddleware<InstanceTokenAuthMiddleware>();
 
         app.UseSwagger(t => { t.RouteTemplate = "/internal-doc/swagger/{documentName}/swagger.json"; });
         app.UseSwaggerUI(t => { t.SwaggerEndpoint("/internal-doc/swagger/v1/swagger.json", "v1"); });
