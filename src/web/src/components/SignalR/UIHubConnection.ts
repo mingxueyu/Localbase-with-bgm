@@ -10,6 +10,7 @@ import { toast } from "../bakaui";
 
 import { buildLogger } from "@/components/utils";
 import envConfig from "@/config/env";
+import { getApiToken } from "@/sdk/auth";
 
 // 导入所有需要的 zustand store
 import { useDownloadTasksStore } from "@/stores/downloadTasks";
@@ -38,7 +39,10 @@ export const UIHubConnection = () => {
 
   useEffect(() => {
     const conn = new HubConnectionBuilder()
-      .withUrl(hubEndpoint)
+      .withUrl(hubEndpoint, {
+        withCredentials: true,
+        accessTokenFactory: () => getApiToken().then((t) => t ?? ""),
+      })
       .configureLogging(LogLevel.Information)
       .build();
 

@@ -740,6 +740,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/av/sources": {
         parameters: {
             query?: never;
@@ -831,6 +864,479 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["CleanBackgroundTask"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/oauth/authorize-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[System.String]"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[System.String]"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[System.String]"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/oauth/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json-patch+json": components["schemas"]["Bakabase.Service.Controllers.OAuthExchangeInput"];
+                    "application/json": components["schemas"]["Bakabase.Service.Controllers.OAuthExchangeInput"];
+                    "text/json": components["schemas"]["Bakabase.Service.Controllers.OAuthExchangeInput"];
+                    "application/*+json": components["schemas"]["Bakabase.Service.Controllers.OAuthExchangeInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/oauth/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthStatus]"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthStatus]"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthStatus]"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/oauth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/oauth/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json-patch+json": components["schemas"]["Bakabase.Service.Controllers.OAuthTokenInput"];
+                    "application/json": components["schemas"]["Bakabase.Service.Controllers.OAuthTokenInput"];
+                    "text/json": components["schemas"]["Bakabase.Service.Controllers.OAuthTokenInput"];
+                    "application/*+json": components["schemas"]["Bakabase.Service.Controllers.OAuthTokenInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/oauth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthTokenResult]"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthTokenResult]"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthTokenResult]"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserDto]"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserDto]"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserDto]"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.ListResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.CalendarItemDto]"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.ListResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.CalendarItemDto]"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.ListResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.CalendarItemDto]"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/collection/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    refetchMetadata?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/collection/push/{resourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    resourceId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/collection/push/{resourceId}/episodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    resourceId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json-patch+json": components["schemas"]["Bakabase.Service.Controllers.PushEpisodesInput"];
+                    "application/json": components["schemas"]["Bakabase.Service.Controllers.PushEpisodesInput"];
+                    "text/json": components["schemas"]["Bakabase.Service.Controllers.PushEpisodesInput"];
+                    "application/*+json": components["schemas"]["Bakabase.Service.Controllers.PushEpisodesInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.BaseResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bangumi/collection/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    subjectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Abstractions.Models.Db.BangumiCollectionDbModel]"];
+                        "application/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Abstractions.Models.Db.BangumiCollectionDbModel]"];
+                        "text/json": components["schemas"]["Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Abstractions.Models.Db.BangumiCollectionDbModel]"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6094,6 +6600,42 @@ export interface components {
             /** Format: date-time */
             enableAfter?: string;
         };
+        "Bakabase.Abstractions.Models.Db.BangumiCollectionDbModel": {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            subjectId: number;
+            /** Format: int32 */
+            subjectType: number;
+            /** Format: int32 */
+            collectionType: number;
+            /** Format: int32 */
+            rate?: number;
+            comment?: string;
+            tags?: string;
+            /** Format: int32 */
+            epStatus?: number;
+            /** Format: int32 */
+            volStatus?: number;
+            episodeStatusesJson?: string;
+            collectionUpdatedAt?: string;
+            name?: string;
+            nameCn?: string;
+            summary?: string;
+            /** Format: int32 */
+            eps?: number;
+            airDate?: string;
+            /** Format: int32 */
+            rank?: number;
+            coverUrl?: string;
+            nsfw: boolean;
+            /** Format: int32 */
+            resourceId?: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         "Bakabase.Abstractions.Models.Db.DLsiteWorkDbModel": {
             /** Format: int32 */
             id: number;
@@ -6194,10 +6736,10 @@ export interface components {
         "Bakabase.Abstractions.Models.Domain.Constants.AppNotificationSeverity": 0 | 1 | 2 | 3;
         /**
          * Format: int32
-         * @description [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai]
+         * @description [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai, 6: Bangumi]
          * @enum {integer}
          */
-        "Bakabase.Abstractions.Models.Domain.Constants.DataOrigin": 1 | 2 | 3 | 4 | 5;
+        "Bakabase.Abstractions.Models.Domain.Constants.DataOrigin": 1 | 2 | 3 | 4 | 5 | 6;
         /**
          * Format: int32
          * @description [1: NotStarted, 2: Ready, 3: Failed]
@@ -6290,10 +6832,10 @@ export interface components {
         "Bakabase.Abstractions.Models.Domain.Constants.PropertyValueScope": 0 | 1 | 1000 | 1001 | 1002 | 1003 | 1004 | 1005 | 1006 | 1007 | 1008 | 1009;
         /**
          * Format: int32
-         * @description [12: Introduction, 13: Rating, 22: Cover, 27: Name]
+         * @description [12: Introduction, 13: Rating, 22: Cover, 27: Name, 29: BangumiSubjectId, 30: BangumiSubjectType, 31: EpisodeCount, 32: AirDate]
          * @enum {integer}
          */
-        "Bakabase.Abstractions.Models.Domain.Constants.ReservedProperty": 12 | 13 | 22 | 27;
+        "Bakabase.Abstractions.Models.Domain.Constants.ReservedProperty": 12 | 13 | 22 | 27 | 29 | 30 | 31 | 32;
         /**
          * Format: int32
          * @description [1: Covers, 2: PlayableFiles, 4: ResourceMarkers]
@@ -6308,10 +6850,10 @@ export interface components {
         "Bakabase.Abstractions.Models.Domain.Constants.ResourceDataType": 1 | 2 | 3;
         /**
          * Format: int32
-         * @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc]
+         * @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi]
          * @enum {integer}
          */
-        "Bakabase.Abstractions.Models.Domain.Constants.ResourceSource": 1 | 2 | 3 | 4 | 5;
+        "Bakabase.Abstractions.Models.Domain.Constants.ResourceSource": 1 | 2 | 3 | 4 | 5 | 6;
         /**
          * Format: int32
          * @description [1: Active, 2: Absent, 3: Unavailable]
@@ -6586,6 +7128,13 @@ export interface components {
             introduction?: string;
             coverPaths?: string[];
             name?: string;
+            /** Format: double */
+            bangumiSubjectId?: number;
+            bangumiSubjectType?: string;
+            /** Format: double */
+            episodeCount?: number;
+            /** Format: date-time */
+            airDate?: string;
         };
         "Bakabase.Abstractions.Models.Domain.Resource": {
             /** Format: int32 */
@@ -6943,7 +7492,7 @@ export interface components {
          * @description [0: Default, 1: UserConfigured, 2: Environment]
          * @enum {integer}
          */
-        "Bakabase.Infrastructures.Components.App.Models.Constants.DataPathSource": 0 | 1 | 2;
+        "Bakabase.Infrastructures.Components.App.DataPathSource": 0 | 1 | 2;
         "Bakabase.Infrastructures.Components.App.Models.RequestModels.AppOptionsPatchRequestModel": {
             language?: string;
             enablePreReleaseChannel?: boolean;
@@ -6961,7 +7510,7 @@ export interface components {
             appDataPath: string;
             anchorPath: string;
             defaultDataPath: string;
-            dataPathSource: components["schemas"]["Bakabase.Infrastructures.Components.App.Models.Constants.DataPathSource"];
+            dataPathSource: components["schemas"]["Bakabase.Infrastructures.Components.App.DataPathSource"];
             envVarName: string;
             coreVersion: string;
             logPath?: string;
@@ -6975,22 +7524,22 @@ export interface components {
         };
         /**
          * Format: int32
-         * @description [0: None, 1: RelativePath, 2: InvalidChars, 3: SameAsCurrent, 4: InsideInstall, 5: CircularContainment, 6: SystemPath, 7: NoWritePermission, 8: InsufficientSpace]
+         * @description [0: None, 1: RelativePath, 2: SameAsCurrent, 3: CircularContainment, 4: InsideInstall, 5: InsufficientSpace, 6: SystemPath, 7: NoWritePermission]
          * @enum {integer}
          */
-        "Bakabase.Infrastructures.Components.App.Relocation.DataPathValidator+RefusalReason": 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+        "Bakabase.Infrastructures.Components.App.Relocation.DataPathValidator+RefusalReason": 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
         /**
          * Format: int32
-         * @description [0: NeedsCopy, 1: HasBakabaseData]
+         * @description [0: Unknown, 1: NeedsCopy, 2: HasBakabaseData]
          * @enum {integer}
          */
-        "Bakabase.Infrastructures.Components.App.Relocation.DataPathValidator+TargetState": 0 | 1;
+        "Bakabase.Infrastructures.Components.App.Relocation.DataPathValidator+TargetState": 0 | 1 | 2;
         /**
          * Format: int32
-         * @description [1: UseTarget, 3: MergeOverwrite]
+         * @description [1: UseTarget, 2: MergeOverwrite]
          * @enum {integer}
          */
-        "Bakabase.Infrastructures.Components.App.Relocation.RelocationMode": 1 | 3;
+        "Bakabase.Infrastructures.Components.App.Relocation.RelocationMode": 1 | 2;
         "Bakabase.Infrastructures.Components.App.Upgrade.Abstractions.AppVersionInfo": {
             version: string;
             installers: components["schemas"]["Bakabase.Infrastructures.Components.App.Upgrade.Abstractions.AppVersionInfo+Installer"][];
@@ -7001,6 +7550,8 @@ export interface components {
             osArchitecture: components["schemas"]["System.Runtime.InteropServices.Architecture"];
             name: string;
             url: string;
+            /** Format: int64 */
+            size: number;
         };
         "Bakabase.Infrastructures.Components.Configurations.App.AppOptions": {
             language: string;
@@ -7008,6 +7559,7 @@ export interface components {
             enablePreReleaseChannel: boolean;
             enableAnonymousDataTracking: boolean;
             wwwRootPath: string;
+            dataPath?: string;
             prevDataPath: string;
             closeBehavior: components["schemas"]["Bakabase.Infrastructures.Components.Gui.CloseBehavior"];
             uiTheme: components["schemas"]["Bakabase.Infrastructures.Components.Gui.UiTheme"];
@@ -7019,9 +7571,9 @@ export interface components {
             /** Format: int32 */
             readonly effectiveMaxParallelism: number;
             timeZoneId?: string;
+            effectiveTimeZone: components["schemas"]["System.TimeZoneInfo"];
             /** Format: date-time */
             legacyInstallNoticeDismissedAt?: string;
-            effectiveTimeZone: components["schemas"]["System.TimeZoneInfo"];
         };
         /**
          * Format: int32
@@ -7073,7 +7625,7 @@ export interface components {
             };
         };
         "Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain.BangumiOptions": {
-            accounts?: components["schemas"]["Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain.ThirdPartyAccount"][];
+            accounts?: components["schemas"]["Bakabase.Modules.ThirdParty.Abstractions.Http.ThirdPartyAccount"][];
             cookie?: string;
             /** Format: int32 */
             maxConcurrency: number;
@@ -7084,6 +7636,14 @@ export interface components {
             headers?: {
                 [key: string]: string;
             };
+            accessToken?: string;
+            refreshToken?: string;
+            /** Format: date-time */
+            tokenExpiresAt?: string;
+            bgmUserId?: string;
+            /** Format: int32 */
+            collectionSyncIntervalMinutes?: number;
+            syncSubjectTypes?: number[];
         };
         "Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain.BilibiliOptions": {
             accounts?: components["schemas"]["Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain.ThirdPartyAccount"][];
@@ -7335,7 +7895,7 @@ export interface components {
             };
         };
         "Bakabase.InsideWorld.Business.Components.Configurations.Models.Input.BangumiOptionsPatchInputModel": {
-            accounts?: components["schemas"]["Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain.ThirdPartyAccount"][];
+            accounts?: components["schemas"]["Bakabase.Modules.ThirdParty.Abstractions.Http.ThirdPartyAccount"][];
             /** Format: int32 */
             maxConcurrency?: number;
             /** Format: int32 */
@@ -7346,6 +7906,14 @@ export interface components {
             headers?: {
                 [key: string]: string;
             };
+            accessToken?: string;
+            refreshToken?: string;
+            /** Format: date-time */
+            tokenExpiresAt?: string;
+            bgmUserId?: string;
+            /** Format: int32 */
+            collectionSyncIntervalMinutes?: number;
+            syncSubjectTypes?: number[];
         };
         "Bakabase.InsideWorld.Business.Components.Configurations.Models.Input.BilibiliOptionsPatchInputModel": {
             accounts?: components["schemas"]["Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain.ThirdPartyAccount"][];
@@ -9362,9 +9930,84 @@ export interface components {
             intervalMinutes?: number;
             targetSummary?: string;
         };
+        "Bakabase.Modules.ThirdParty.Abstractions.Http.ThirdPartyAccount": {
+            name?: string;
+            cookie?: string;
+            userAgent?: string;
+            tlsPreset?: string;
+        };
         "Bakabase.Modules.ThirdParty.Helpers.TlsPresetInfo": {
             id: string;
             label: string;
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.CalendarItemDto": {
+            weekday?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.WeekdayDto"];
+            items: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.SubjectSmallDto"][];
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.SubjectImageDto": {
+            large: string;
+            common: string;
+            medium: string;
+            small: string;
+            grid: string;
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.SubjectSmallDto": {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            name_cn: string;
+            /** Format: int32 */
+            type: number;
+            images?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.SubjectImageDto"];
+            /** Format: double */
+            score?: number;
+            /** Format: int32 */
+            eps: number;
+            air_date?: string;
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserAvatarDto": {
+            large: string;
+            medium: string;
+            small: string;
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserDto": {
+            /** Format: int32 */
+            id: number;
+            username: string;
+            nickname: string;
+            sign?: string;
+            avatar?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserAvatarDto"];
+            reg_time?: string;
+            /** Format: int32 */
+            user_group: number;
+            stats?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserStatsDto"];
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserStatsDto": {
+            /** Format: int32 */
+            collections: number;
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.WeekdayDto": {
+            en?: string;
+            cn?: string;
+            ja?: string;
+            /** Format: int32 */
+            id: number;
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthStatus": {
+            isAuthenticated: boolean;
+            hasRefreshToken: boolean;
+            bgmUserId?: string;
+            /** Format: date-time */
+            tokenExpiresAt?: string;
+            isExpired: boolean;
+        };
+        "Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthTokenResult": {
+            isSuccess: boolean;
+            errorMessage?: string;
+            accessToken?: string;
+            refreshToken?: string;
+            /** Format: int32 */
+            userId?: number;
         };
         "Bakabase.Modules.ThirdParty.ThirdParties.Bilibili.Models.Favorites": {
             /** Format: int64 */
@@ -9553,6 +10196,13 @@ export interface components {
             /** Format: int32 */
             totalResourceCount: number;
         };
+        "Bakabase.Service.Controllers.OAuthExchangeInput": {
+            code: string;
+            state?: string;
+        };
+        "Bakabase.Service.Controllers.OAuthTokenInput": {
+            accessToken: string;
+        };
         "Bakabase.Service.Controllers.PathMarkSyncStatusResponse": {
             /** Format: int32 */
             pendingCount: number;
@@ -9564,6 +10214,10 @@ export interface components {
         "Bakabase.Service.Controllers.PathMigrationRequest": {
             oldPath: string;
             newPath: string;
+        };
+        "Bakabase.Service.Controllers.PushEpisodesInput": {
+            episodeIds: number[];
+            type: string;
         };
         "Bakabase.Service.Controllers.ResourceHealthScoreRowViewModel": {
             /** Format: int32 */
@@ -10407,6 +11061,12 @@ export interface components {
             message?: string;
             data?: components["schemas"]["Bakabase.Modules.Subscription.Abstractions.Models.View.SubscriptionViewModel"][];
         };
+        "Bootstrap.Models.ResponseModels.ListResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.CalendarItemDto]": {
+            /** Format: int32 */
+            code: number;
+            message?: string;
+            data?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.CalendarItemDto"][];
+        };
         "Bootstrap.Models.ResponseModels.ListResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bilibili.Models.Favorites]": {
             /** Format: int32 */
             code: number;
@@ -10706,6 +11366,12 @@ export interface components {
             code: number;
             message?: string;
             data?: components["schemas"]["Bakabase.Abstractions.Components.Configuration.TaskOptions"];
+        };
+        "Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Abstractions.Models.Db.BangumiCollectionDbModel]": {
+            /** Format: int32 */
+            code: number;
+            message?: string;
+            data?: components["schemas"]["Bakabase.Abstractions.Models.Db.BangumiCollectionDbModel"];
         };
         "Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Abstractions.Models.Db.DLsiteWorkDbModel]": {
             /** Format: int32 */
@@ -11186,6 +11852,24 @@ export interface components {
             code: number;
             message?: string;
             data?: components["schemas"]["Bakabase.Modules.Subscription.Abstractions.Models.View.SubscriptionViewModel"];
+        };
+        "Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserDto]": {
+            /** Format: int32 */
+            code: number;
+            message?: string;
+            data?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.Models.Api.UserDto"];
+        };
+        "Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthStatus]": {
+            /** Format: int32 */
+            code: number;
+            message?: string;
+            data?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthStatus"];
+        };
+        "Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthTokenResult]": {
+            /** Format: int32 */
+            code: number;
+            message?: string;
+            data?: components["schemas"]["Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.OAuthTokenResult"];
         };
         "Bootstrap.Models.ResponseModels.SingletonResponse`1[Bakabase.Modules.Workflow.Abstractions.Models.View.WorkflowDefinitionViewModel]": {
             /** Format: int32 */
@@ -21521,7 +22205,7 @@ export interface operations {
     StartSyncBySource: {
         parameters: {
             query?: {
-                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
                 source?: components["schemas"]["Bakabase.Abstractions.Models.Domain.Constants.ResourceSource"];
             };
             header?: never;
@@ -22823,7 +23507,7 @@ export interface operations {
     PlayResourceItem: {
         parameters: {
             query?: {
-                /** @description [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai] */
+                /** @description [1: Manual, 2: FileSystem, 3: Steam, 4: DLsite, 5: ExHentai, 6: Bangumi] */
                 origin?: components["schemas"]["Bakabase.Abstractions.Models.Domain.Constants.DataOrigin"];
                 key?: string;
             };
@@ -23562,7 +24246,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
                 source: components["schemas"]["Bakabase.Abstractions.Models.Domain.Constants.ResourceSource"];
             };
             cookie?: never;
@@ -23587,7 +24271,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
                 source: components["schemas"]["Bakabase.Abstractions.Models.Domain.Constants.ResourceSource"];
             };
             cookie?: never;
@@ -23619,7 +24303,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
                 source: components["schemas"]["Bakabase.Abstractions.Models.Domain.Constants.ResourceSource"];
             };
             cookie?: never;
@@ -23644,7 +24328,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc] */
+                /** @description [1: PathMark, 2: Steam, 3: DLsite, 4: ExHentai, 5: Aigc, 6: Bangumi] */
                 source: components["schemas"]["Bakabase.Abstractions.Models.Domain.Constants.ResourceSource"];
             };
             cookie?: never;

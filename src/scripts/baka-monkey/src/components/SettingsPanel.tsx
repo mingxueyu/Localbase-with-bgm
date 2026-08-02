@@ -4,7 +4,15 @@ import { Input } from '@heroui/input';
 import { Popover, PopoverTrigger, PopoverContent } from '@heroui/popover';
 import { Select, SelectItem } from '@heroui/select';
 import { IoSettingsSharp, IoWarning } from 'react-icons/io5';
-import { getApiBaseUrl, setApiBaseUrl, getStoredValue, setStoredValue, httpRequest } from '../api';
+import {
+  getApiBaseUrl,
+  setApiBaseUrl,
+  getStoredValue,
+  setStoredValue,
+  getApiToken,
+  setApiToken,
+  httpRequest,
+} from '../api';
 import { pingNow } from '../heartbeat';
 import { getOverlayRoot } from '../overlay';
 import {
@@ -35,6 +43,7 @@ const MARKERS_VISIBLE_KEY = 'markers_visible_v2';
 export function SettingsPanel({ siteKey, connected }: { siteKey?: string; connected: boolean }) {
   const [markersVisible, setMarkersVisible] = useState(() => getStoredValue(MARKERS_VISIBLE_KEY, true));
   const [apiUrl, setApiUrl] = useState(() => getApiBaseUrl());
+  const [apiToken, setApiTokenState] = useState(() => getApiToken());
   const [isOpen, setIsOpen] = useState(false);
   const [locale, setLocaleState] = useState(getLocale);
   const [timeZone, setTimeZoneState] = useState(getTimeZonePreference);
@@ -78,6 +87,12 @@ export function SettingsPanel({ siteKey, connected }: { siteKey?: string; connec
   const handleSaveApiUrl = () => {
     setApiBaseUrl(apiUrl);
     showToast(t('apiUrlSaved'));
+    pingNow();
+  };
+
+  const handleSaveApiToken = () => {
+    setApiToken(apiToken);
+    showToast(t('apiTokenSaved'));
     pingNow();
   };
 
@@ -173,6 +188,20 @@ export function SettingsPanel({ siteKey, connected }: { siteKey?: string; connec
               onKeyDown={(e) => e.key === 'Enter' && handleSaveApiUrl()}
               endContent={
                 <Button size="sm" color="primary" variant="light" onPress={handleSaveApiUrl}>
+                  {t('save')}
+                </Button>
+              }
+            />
+            <Input
+              size="sm"
+              type="password"
+              label={t('apiTokenLabel')}
+              description={t('apiTokenDescription')}
+              value={apiToken}
+              onValueChange={setApiTokenState}
+              onKeyDown={(e) => e.key === 'Enter' && handleSaveApiToken()}
+              endContent={
+                <Button size="sm" color="primary" variant="light" onPress={handleSaveApiToken}>
                   {t('save')}
                 </Button>
               }

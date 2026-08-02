@@ -41,6 +41,9 @@
   "configuration.appInfo.failedToUpdateApp": "更新应用失败",
   "configuration.appInfo.clickToRetry": "点击此处重试",
   "configuration.appInfo.downloading": "下载中",
+  "configuration.appInfo.instanceToken": "实例 Token",
+  "configuration.appInfo.instanceToken.notAvailable": "仅本机回环模式可用（需配置 VITE_API_TOKEN 的局域网部署无法在此显示）",
+  "configuration.appInfo.tip.instanceToken": "用于油猴脚本/命令行工具鉴权（请求需携带 X-Bakabase-Token 头）。请勿泄露给他人，泄露等于把你的媒体库交给对方。",
 
   "configuration.legacyNotice.title": "检测到旧版安装目录中残留数据",
   "configuration.legacyNotice.description": "从 2.3 版本开始，应用升级会自动清理旧的安装目录，旧版本写在那里的 AppData 现在已无人引用，可以备份后删除以释放空间。",

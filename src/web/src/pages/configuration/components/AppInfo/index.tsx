@@ -29,6 +29,7 @@ import {
   Switch,
 } from "@/components/bakaui";
 import BApi from "@/sdk/BApi";
+import { getSessionInfo, type SessionInfo } from "@/sdk/auth";
 import { useBakabaseContext } from "@/components/ContextProvider/BakabaseContextProvider";
 import {
   RelocationButton,
@@ -44,6 +45,40 @@ interface AppInfoProps {
     success?: (rsp: unknown) => void,
   ) => void;
 }
+
+const InstanceTokenValue = () => {
+  const { t } = useTranslation();
+  const [session, setSession] = useState<SessionInfo | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    getSessionInfo().then((s) => {
+      if (mounted) setSession(s);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1 flex-wrap">
+        {session?.token ? (
+          <Snippet hideSymbol size="sm" variant="bordered" className="max-w-full">
+            {session.token}
+          </Snippet>
+        ) : (
+          <span className="text-sm text-foreground-400">
+            {t("configuration.appInfo.instanceToken.notAvailable")}
+          </span>
+        )}
+      </div>
+      <span className="text-xs text-foreground-400">
+        {t("configuration.appInfo.tip.instanceToken")}
+      </span>
+    </div>
+  );
+};
 
 const AppInfo: React.FC<AppInfoProps> = ({ appInfo, applyPatches }) => {
   const { t } = useTranslation();
@@ -253,6 +288,10 @@ const AppInfo: React.FC<AppInfoProps> = ({ appInfo, applyPatches }) => {
 
   const buildAppInfoDataSource = () => {
     const items: { label: string; value: React.ReactNode }[] = [
+      {
+        label: "configuration.appInfo.instanceToken",
+        value: <InstanceTokenValue />,
+      },
       {
         label: "configuration.appInfo.appDataPath",
         value: (

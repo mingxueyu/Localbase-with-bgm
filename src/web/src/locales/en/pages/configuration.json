@@ -41,6 +41,9 @@
   "configuration.appInfo.failedToUpdateApp": "Failed to update app",
   "configuration.appInfo.clickToRetry": "Click here to retry",
   "configuration.appInfo.downloading": "Downloading",
+  "configuration.appInfo.instanceToken": "Instance Token",
+  "configuration.appInfo.instanceToken.notAvailable": "Only available in loopback mode (LAN deployments using VITE_API_TOKEN cannot show it here)",
+  "configuration.appInfo.tip.instanceToken": "Used to authenticate the Tampermonkey userscript / CLI tools (send it as the X-Bakabase-Token header). Do not share it — it grants access to your media library.",
 
   "configuration.legacyNotice.title": "Old install AppData detected",
   "configuration.legacyNotice.description": "Starting with 2.3, upgrades wipe the previous install directory; AppData written there by older versions is no longer referenced and can be backed up + deleted to free space.",

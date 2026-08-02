@@ -2,7 +2,10 @@ import { spawnSync } from "node:child_process";
 import * as path from "node:path";
 import * as fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { generateApi } from "swagger-typescript-api";
+
+const require = createRequire(import.meta.url);
 
 // ---------- paths ----------
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -264,6 +267,18 @@ run("dotnet", ["run", "--project", cliProj, "--", "constants", constantsPath]);
 console.log(`Building Api.ts from ${swaggerPath}`);
 await buildApiTs();
 
-run("npx", ["openapi-typescript", swaggerPath, "-o", bapi2Path], { cwd: webDir });
+// Windows: Node's spawnSync cannot launch `npx` (a .cmd shim) without a shell,
+// so resolve the local openapi-typescript bin and run it via node directly.
+// openapi-typescript's schema resolver cannot lstat absolute paths containing
+// non-ASCII characters (it URL-encodes them), so pass cwd-relative paths.
+const openapiTypescriptBin = path.join(
+  path.dirname(require.resolve("openapi-typescript/package.json")),
+  "bin/cli.js",
+);
+run(
+  "node",
+  [openapiTypescriptBin, path.relative(webDir, swaggerPath), "-o", path.relative(webDir, bapi2Path)],
+  { cwd: webDir },
+);
 
 console.log("SDK generation complete.");

@@ -9325,6 +9325,32 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       return baseUrl + path;
     },
   };
+  api = {
+    /**
+     * No description
+     *
+     * @tags Auth
+     * @name AuthSessionList
+     * @request GET:/api/auth/session
+     */
+    authSessionList: (params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/auth/session`,
+        method: "GET",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for authSessionList
+     * @name authSessionListUrl
+     */
+    authSessionListUrl: () => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/api/auth/session`;
+      
+      return baseUrl + path;
+    },
+  };
   av = {
     /**
      * No description

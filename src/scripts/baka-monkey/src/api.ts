@@ -23,6 +23,14 @@ export function setApiBaseUrl(url: string): void {
   GM_setValue('api_base_url', url);
 }
 
+export function getApiToken(): string {
+  return GM_getValue<string>('api_token', '');
+}
+
+export function setApiToken(token: string): void {
+  GM_setValue('api_token', token);
+}
+
 export function getStoredValue<T>(key: string, defaultValue: T): T {
   return GM_getValue(key, defaultValue);
 }
@@ -42,10 +50,15 @@ export function httpRequest<T = unknown>(options: {
   onSuccess?: (data: T) => void;
   onError?: (error: unknown) => void;
 }): void {
+  const token = getApiToken();
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  // The backend requires the per-instance token (X-Bakabase-Token) since the auth
+  // migration; without it every request is rejected with 401. See Bakabase 设置 - 系统信息.
+  if (token) headers['X-Bakabase-Token'] = token;
   GM_xmlhttpRequest({
     method: options.method,
     url: options.url,
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     data: options.data ? JSON.stringify(options.data) : undefined,
     onload(response) {
       if (response.status === 200) {

@@ -10,6 +10,7 @@ import { HubConnectionBuilder, HubConnectionState, LogLevel } from "@microsoft/s
 
 import { Modal } from "@/components/bakaui";
 import envConfig from "@/config/env";
+import { getApiToken } from "@/sdk/auth";
 import { toast } from "@/components/bakaui";
 import { sleep } from "@/components/utils";
 
@@ -105,7 +106,10 @@ class ProgressorHubConnection<TProgress extends IProgressorProgress> {
     if (!this._conn) {
       this._log("Initializing");
       const conn = (this._conn = new HubConnectionBuilder()
-        .withUrl(this._url)
+        .withUrl(this._url, {
+          withCredentials: true,
+          accessTokenFactory: () => getApiToken().then((t) => t ?? ""),
+        })
         .configureLogging(LogLevel.Information)
         .build());
 
