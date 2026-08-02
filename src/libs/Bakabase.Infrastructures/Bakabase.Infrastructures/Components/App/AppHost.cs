@@ -196,7 +196,16 @@ namespace Bakabase.Infrastructures.Components.App
             Logger.LogInformation($"App will listen on port {string.Join(',', listeningPorts)}");
 
             // 预计算 addresses，确保 CORS 配置时能获取到正确的 origins
-            var listeningAddresses = listeningPorts.Select(p => $"http://0.0.0.0:{p}").ToArray();
+            // Security: bind to loopback by default so the unauthenticated API is not reachable
+            // from the LAN. Server deployments (RuntimeMode.Docker) keep the all-interfaces bind
+            // unless explicitly disabled. Override with the BAKABASE_LISTEN_LAN env var
+            // ("1"/"true" to force LAN, "0"/"false" to force loopback).
+            var listenLanEnv = Environment.GetEnvironmentVariable("BAKABASE_LISTEN_LAN");
+            var bindLan = AppService.RuntimeMode == RuntimeMode.Docker
+                ? listenLanEnv is not ("0" or "false")
+                : listenLanEnv is ("1" or "true");
+            var listeningAddresses = listeningPorts
+                .Select(p => $"http://{(bindLan ? "0.0.0.0" : "localhost")}:{p}").ToArray();
             var apiEndpoints = listeningPorts.Select(p => $"http://localhost:{p}").ToArray();
 
             hostBuilder = hostBuilder

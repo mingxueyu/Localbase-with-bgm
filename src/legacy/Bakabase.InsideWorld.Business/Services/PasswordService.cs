@@ -77,7 +77,8 @@ namespace Bakabase.InsideWorld.Business.Services
                 }
                 catch (Exception e)
                 {
-                    Logger.LogError(e, $"An error occurred adding used times for password: {password}");
+                    // Do NOT include the password value in the log — archive passwords are secrets.
+                    Logger.LogError(e, "An error occurred adding used times for an archive password");
                     return;
                 }
             }

@@ -1,9 +1,11 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using Bakabase.Abstractions.Models.View;
 using Bakabase.Infrastructures.Components.Gui;
 using Bakabase.InsideWorld.Business.Components.Gui;
 using Bootstrap.Components.Miscellaneous.ResponseBuilders;
+using Bootstrap.Models.Constants;
 using Bootstrap.Models.ResponseModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -27,6 +29,16 @@ namespace Bakabase.Service.Controllers
         [SwaggerOperation(OperationId = "OpenUrlInDefaultBrowser")]
         public async Task<BaseResponse> OpenUrlInDefaultBrowser(string url)
         {
+            // Only ever hand http/https URLs to the OS shell launcher. Anything else
+            // (file://, a local executable path, an arbitrary protocol handler) would let
+            // any caller of this unauthenticated endpoint launch processes on the machine.
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                return BaseResponseBuilder.Build(ResponseCode.InvalidPayloadOrOperation,
+                    "Only http/https URLs can be opened.");
+            }
+
             Process.Start(new ProcessStartInfo(url) {UseShellExecute = true});
             return BaseResponseBuilder.Ok;
         }

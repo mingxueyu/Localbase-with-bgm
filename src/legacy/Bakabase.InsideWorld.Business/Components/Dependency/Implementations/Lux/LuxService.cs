@@ -208,7 +208,10 @@ namespace Bakabase.InsideWorld.Business.Components.Dependency.Implementations.Lu
                 }, Encoding.UTF8));
 
             var cmdStr = cmd.ToString();
-            Logger.LogInformation(cmdStr);
+            // The command line embeds the user's session cookie (the -c argument) — redact it
+            // before logging so credentials don't land in the log file.
+            var loggableCmd = string.IsNullOrEmpty(cookie) ? cmdStr : cmdStr.Replace(cookie, "***");
+            Logger.LogInformation(loggableCmd);
 
             // It will take several seconds to cancel the CancellationToken if ct was passed here.
             var r = await cmd.ExecuteAsync();

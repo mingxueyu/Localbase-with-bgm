@@ -21,6 +21,62 @@ interface Props {
 
 const MAX_SUMMARY_LENGTH = 100;
 
+// The Introduction value originates from untrusted third parties (Bangumi/DLsite/ExHentai
+// descriptions, local .nfo files, ...) and may contain arbitrary HTML. Render it through a
+// strict allow-list so a poisoned description cannot run script in the app's origin — which
+// would otherwise reach the unauthenticated local API (arbitrary file read / process launch).
+const SAFE_TAGS = new Set([
+  "A", "B", "I", "EM", "STRONG", "P", "BR", "UL", "OL", "LI", "IMG", "BLOCKQUOTE",
+  "CODE", "PRE", "SPAN", "H1", "H2", "H3", "H4", "H5", "H6", "HR", "DIV", "SUB", "SUP",
+]);
+const DROP_TAGS = new Set([
+  "SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "LINK", "META", "FORM", "INPUT",
+  "BUTTON", "TEXTAREA", "SELECT", "OPTION", "BASE", "AUDIO", "VIDEO", "SOURCE",
+]);
+
+function sanitizeHtml(html: string): string {
+  if (typeof DOMParser === "undefined") return "";
+
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const walk = (node: Node): void => {
+    // Deep-first: children first, then the element itself.
+    [...node.childNodes].forEach((child) => walk(child));
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+    const el = node as HTMLElement;
+    const tag = el.tagName;
+
+    if (DROP_TAGS.has(tag)) {
+      el.remove();
+      return;
+    }
+
+    if (!SAFE_TAGS.has(tag)) {
+      // Unknown tag: unwrap, keeping the (already sanitized) children.
+      const parent = el.parentNode;
+      if (parent) {
+        while (el.firstChild) parent.insertBefore(el.firstChild, el);
+        parent.removeChild(el);
+      }
+      return;
+    }
+
+    [...el.attributes].forEach((attr) => {
+      const name = attr.name.toLowerCase();
+      const value = attr.value;
+      let safe = false;
+      if (name === "href" && tag === "A") safe = !/^\s*javascript:/i.test(value);
+      else if (name === "src" && tag === "IMG") safe = /^https?:/i.test(value);
+      else if (name === "alt" || name === "title") safe = true;
+      else if (name === "colspan" || name === "rowspan" || name === "start" || name === "value") safe = true;
+      if (!safe) el.removeAttribute(attr.name);
+    });
+  };
+
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
 const IntroductionSummary = ({ resource, onReload }: Props) => {
   const { t } = useTranslation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -71,8 +127,10 @@ const IntroductionSummary = ({ resource, onReload }: Props) => {
   };
 
   const hasIntroduction = !!introduction;
+  // Sanitize once for all render paths — never inject the raw third-party value.
+  const safeIntroduction = introduction ? sanitizeHtml(introduction) : null;
   // Strip HTML tags to get plain text length for truncation check
-  const plainTextIntroduction = introduction?.replace(/<[^>]*>/g, "") ?? null;
+  const plainTextIntroduction = safeIntroduction?.replace(/<[^>]*>/g, "") ?? null;
   const isTruncated = !!plainTextIntroduction && plainTextIntroduction.length > MAX_SUMMARY_LENGTH;
 
   return (
@@ -89,7 +147,7 @@ const IntroductionSummary = ({ resource, onReload }: Props) => {
               {hasIntroduction ? (
                 <>
                   <div
-                    dangerouslySetInnerHTML={{ __html: introduction }}
+                    dangerouslySetInnerHTML={{ __html: safeIntroduction ?? "" }}
                     className="text-sm text-default-600 line-clamp-2"
                   />
                   {isTruncated && (
@@ -152,7 +210,7 @@ const IntroductionSummary = ({ resource, onReload }: Props) => {
             ) : (
               <div className="flex flex-col h-full">
                 <div
-                  dangerouslySetInnerHTML={{ __html: introduction ?? "" }}
+                  dangerouslySetInnerHTML={{ __html: safeIntroduction ?? "" }}
                   className="flex-1 text-default-700"
                 />
                 <div className="flex justify-end pt-4">

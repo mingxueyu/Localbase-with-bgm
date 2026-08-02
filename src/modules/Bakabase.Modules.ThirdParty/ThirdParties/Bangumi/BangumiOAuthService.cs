@@ -17,10 +17,23 @@ public class BangumiOAuthService
 
     // bgm.tv OAuth endpoints (separate from api.bgm.tv)
     private const string BgmTvBaseUrl = "https://bgm.tv";
-    private const string OAuthClientId = "bgm252963d4985ddef20";
-    private const string OAuthClientSecret = "d7909e2a78bf913f74131feb931fe7c9";
+    // The OAuth client id is a public identifier and may stay embedded; the client secret must
+    // come exclusively from the environment so no credential ships in source. Bangumi OAuth
+    // login/refresh is disabled until BANGUMI_OAUTH_CLIENT_SECRET is set (see the constructor
+    // warning and the guards in the flow methods).
+    private const string DefaultOAuthClientId = "bgm252963d4985ddef20";
+    private const string OAuthClientIdEnvVar = "BANGUMI_OAUTH_CLIENT_ID";
+    private const string OAuthClientSecretEnvVar = "BANGUMI_OAUTH_CLIENT_SECRET";
     private const string RedirectUri = "bakabase://bangumi-oauth-callback";
     private const string UserAgent = "Bakabase/1.0 (https://github.com/anobaka/Bakabase)";
+
+    private static string OAuthClientId =>
+        Environment.GetEnvironmentVariable(OAuthClientIdEnvVar) ?? DefaultOAuthClientId;
+
+    private static string OAuthClientSecret =>
+        Environment.GetEnvironmentVariable(OAuthClientSecretEnvVar) ?? string.Empty;
+
+    private static bool IsOAuthConfigured => !string.IsNullOrWhiteSpace(OAuthClientSecret);
 
     public BangumiOAuthService(
         AspNetCoreOptionsManager<BangumiOptions> optionsManager,
@@ -28,6 +41,14 @@ public class BangumiOAuthService
     {
         _optionsManager = optionsManager;
         _logger = logger;
+        if (!IsOAuthConfigured)
+        {
+            _logger.LogWarning(
+                "Bangumi OAuth client secret is not set via {EnvVar}. Bangumi OAuth login and " +
+                "token refresh are disabled until you set it (regenerate the secret on bgm.tv " +
+                "and pass it through the environment).",
+                OAuthClientSecretEnvVar);
+        }
     }
 
     /// <summary>
@@ -35,6 +56,12 @@ public class BangumiOAuthService
     /// </summary>
     public string GetAuthorizationUrl(string? state = null)
     {
+        if (!IsOAuthConfigured)
+        {
+            throw new InvalidOperationException(
+                "Bangumi OAuth is not configured: set the BANGUMI_OAUTH_CLIENT_SECRET environment variable.");
+        }
+
         state ??= Guid.NewGuid().ToString("N")[..16];
         return $"{BgmTvBaseUrl}/oauth/authorize" +
                $"?response_type=code" +
@@ -50,6 +77,12 @@ public class BangumiOAuthService
     public async Task<OAuthTokenResult> ExchangeCodeForTokenAsync(string code, string? state = null,
         CancellationToken ct = default)
     {
+        if (!IsOAuthConfigured)
+        {
+            return OAuthTokenResult.Failed(
+                "Bangumi OAuth is not configured: set the BANGUMI_OAUTH_CLIENT_SECRET environment variable.");
+        }
+
         try
         {
             using var httpClient = new HttpClient();
@@ -106,6 +139,12 @@ public class BangumiOAuthService
     /// </summary>
     public async Task<OAuthTokenResult> RefreshTokenAsync(CancellationToken ct = default)
     {
+        if (!IsOAuthConfigured)
+        {
+            return OAuthTokenResult.Failed(
+                "Bangumi OAuth is not configured: set the BANGUMI_OAUTH_CLIENT_SECRET environment variable.");
+        }
+
         var options = _optionsManager.Value;
         if (string.IsNullOrEmpty(options.RefreshToken))
         {
