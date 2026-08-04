@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Bakabase.Abstractions.Models.Domain;
@@ -122,7 +123,7 @@ public class DLsitePlayableItemProvider : IPlayableItemProvider
         //    (The script embeds MTool's path as of its creation; if MTool was
         //    moved since, MTool itself prompts to regenerate the script.)
         var launchBat = Path.Combine(gameDir, MToolLaunchBatFileName);
-        if (File.Exists(launchBat))
+        if (File.Exists(launchBat) && LaunchBatTargetsExistingGameCopy(launchBat))
         {
             StartHiddenCmd(launchBat, gameDir);
             return Task.CompletedTask;
@@ -256,6 +257,34 @@ public class DLsitePlayableItemProvider : IPlayableItemProvider
         catch (Exception)
         {
             return [];
+        }
+    }
+
+    /// <summary>
+    /// MTool's launch script targets a copy of the game under
+    /// C:\Users\Public\MTool_Game_Tmp\&lt;hash&gt; (MTool copies games whose
+    /// path contains non-ASCII characters there). When that copy is gone —
+    /// temp cleanup, reinstall — the script still runs, but the injector
+    /// exits with ERROR_FILE_NOT_FOUND ("CPW exit with errorcode 2") and the
+    /// game never starts. Detect that and fall through to launching the
+    /// original exe instead of the dead script.
+    /// </summary>
+    private static bool LaunchBatTargetsExistingGameCopy(string batPath)
+    {
+        try
+        {
+            var text = File.ReadAllText(batPath);
+            var m = Regex.Match(text, @"loaders[\\/]inject\.exe""\s+""([^""]+\.exe)""");
+            if (!m.Success)
+            {
+                return true; // not the MTool-generated shape — run it as-is
+            }
+
+            return File.Exists(m.Groups[1].Value);
+        }
+        catch (Exception)
+        {
+            return true;
         }
     }
 
