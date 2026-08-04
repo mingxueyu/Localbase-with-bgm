@@ -242,6 +242,11 @@ const PlayControl = forwardRef<PlayControlRef, Props>(function PlayControl(
       if (!rsp.code) {
         toast.success(t<string>("Opened"));
         afterPlaying?.();
+      } else {
+        // Non-zero code (401 auth failure, 400 bad request, ...) is a
+        // legitimate response body, not a fetch error — surface it instead of
+        // silently doing nothing.
+        toast.error(rsp.message ?? `Request failed (code ${rsp.code})`);
       }
     } catch (e) {
       toast.error(String(e));
