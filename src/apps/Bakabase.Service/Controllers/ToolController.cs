@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -35,7 +36,8 @@ using Image = SixLabors.ImageSharp.Image;
 namespace Bakabase.Service.Controllers
 {
     [Route("~/tool")]
-    public class ToolController(IResourceService resourceService, CompressedFileService compressedFileService) : Controller
+    public class ToolController(IResourceService resourceService, CompressedFileService compressedFileService,
+        IHttpClientFactory httpClientFactory) : Controller
     {
         [HttpGet("open")]
         [SwaggerOperation(OperationId = "OpenFileOrDirectory")]
@@ -145,6 +147,52 @@ namespace Bakabase.Service.Controllers
             if (compressedFilePath != null && entryPath != null)
             {
                 return await GetThumbnailFromCompressedFile(compressedFilePath, entryPath, w, h);
+            }
+
+            // Remote URL handling (e.g. DLsite cover URLs stored in CoverPaths): download
+            // and serve scaled. The thumbnail proxy must also serve http(s) paths so that
+            // URL-valued covers render in the UI.
+            if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                path.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    using var client = httpClientFactory.CreateClient(InternalOptions.HttpClientNames.Default);
+                    using var urlResp = await client.GetAsync(path, HttpContext.RequestAborted);
+                    if (!urlResp.IsSuccessStatusCode)
+                    {
+                        return NotFound();
+                    }
+
+                    var bytes = await urlResp.Content.ReadAsByteArrayAsync(HttpContext.RequestAborted);
+                    using var img = await Image.LoadAsync<Argb32>(new MemoryStream(bytes), HttpContext.RequestAborted);
+
+                    var scale = 1m;
+                    if (w > 0 && img.Width > w)
+                    {
+                        scale = Math.Min(scale, (decimal)w / img.Width);
+                    }
+
+                    if (h > 0 && img.Height > h)
+                    {
+                        scale = Math.Min(scale, (decimal)h / img.Height);
+                    }
+
+                    var ms = new MemoryStream();
+                    if (scale < 1)
+                    {
+                        img.Mutate(x => x.Resize((int)(img.Width * scale), (int)(img.Height * scale)));
+                    }
+
+                    await img.SaveAsPngAsync(ms, HttpContext.RequestAborted);
+                    ms.Seek(0, SeekOrigin.Begin);
+                    return File(ms, MimeTypes.GetMimeType(".png"));
+                }
+                catch
+                {
+                    // Remote fetch failure falls through to the regular handling below,
+                    // which will return 404 rather than failing the whole request.
+                }
             }
 
             // Regular file handling
