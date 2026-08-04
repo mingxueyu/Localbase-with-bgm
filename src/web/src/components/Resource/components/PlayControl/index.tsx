@@ -236,6 +236,19 @@ const PlayControl = forwardRef<PlayControlRef, Props>(function PlayControl(
 
   // Play a PlayableItem via unified PlayItem API (all sources go through resolvers)
   const playItem = async (item: PlayableItem) => {
+    // DLsite "play" opens the work page in a new browser tab — same URL and
+    // behavior as the DLsite works page's "打开 DLsite 页面" action, instead of
+    // the backend launching the system default browser.
+    if (item.origin === DataOrigin.DLsite) {
+      window.open(
+        `https://www.dlsite.com/maniax/work/=/product_id/${item.key}.html`,
+        "_blank",
+      );
+      afterPlaying?.();
+
+      return;
+    }
+
     try {
       const rsp = await playItemApi(resource.id, item.origin, item.key);
 

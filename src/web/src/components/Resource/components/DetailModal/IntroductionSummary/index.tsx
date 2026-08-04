@@ -38,6 +38,12 @@ function sanitizeHtml(html: string): string {
   if (typeof DOMParser === "undefined") return "";
 
   const doc = new DOMParser().parseFromString(html, "text/html");
+  // A <frameset> document has no <body> (doc.body is null) — treat it as empty
+  // instead of crashing on doc.body.innerHTML.
+  const body = doc.body;
+
+  if (!body) return "";
+
   const walk = (node: Node): void => {
     // Deep-first: children first, then the element itself.
     [...node.childNodes].forEach((child) => walk(child));
@@ -73,8 +79,8 @@ function sanitizeHtml(html: string): string {
     });
   };
 
-  walk(doc.body);
-  return doc.body.innerHTML;
+  walk(body);
+  return body.innerHTML;
 }
 
 const IntroductionSummary = ({ resource, onReload }: Props) => {
