@@ -17,6 +17,7 @@
   "resource.playControl.modal.loadAllFiles": "Load all files",
   "resource.playControl.modal.autoSelectFirstFile": "Auto-select first file if multiple playable files exist",
   "resource.playControl.toast.autoSelectEnabled": "Auto-select first playable file has been enabled. You can change this in the resource page settings.",
+  "resource.playControl.modal.openDlsitePage": "Open DLsite page",
   "resource.cover.tooltip.cachePreparing": "Preparing cover cache...",
   "resource.cover.tooltip.loading": "Loading cover...",
   "resource.tip.isParentResource": "This is a parent resource",

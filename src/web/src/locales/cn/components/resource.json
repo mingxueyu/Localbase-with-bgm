@@ -17,6 +17,7 @@
   "resource.playControl.modal.loadAllFiles": "加载全部文件",
   "resource.playControl.modal.autoSelectFirstFile": "当存在多个可播放文件时自动选择第一个",
   "resource.playControl.toast.autoSelectEnabled": "已启用自动选择第一个可播放文件。您可以在资源页面设置中更改此选项。",
+  "resource.playControl.modal.openDlsitePage": "打开 DLsite 页面",
   "resource.cover.tooltip.cachePreparing": "封面缓存准备中...",
   "resource.cover.tooltip.loading": "正在加载封面...",
   "resource.tip.isParentResource": "这是一个父资源",

@@ -15931,6 +15931,50 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * No description
      *
      * @tags Gui
+     * @name OpenUrlInChrome
+     * @request GET:/gui/chrome-url
+     */
+    openUrlInChrome: (
+      query?: {
+        url?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<BootstrapModelsResponseModelsBaseResponse, any>({
+        path: `/gui/chrome-url`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Build URL for openUrlInChrome
+     * @name openUrlInChromeUrl
+     */
+    openUrlInChromeUrl: (query?: {
+        url?: string;
+      }) => {
+      const baseUrl = this.baseUrl || "";
+      let path = `/gui/chrome-url`;
+      
+      // Build query string
+      if (query) {
+        const queryString = Object.keys(query)
+          .filter(key => query[key] !== undefined && query[key] !== null)
+          .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(String(query[key]))}`)
+          .join("&");
+
+        return baseUrl + path + (queryString ? `?${queryString}` : "");
+      }
+      
+      return baseUrl + path;
+    },
+
+    /**
+     * No description
+     *
+     * @tags Gui
      * @name SendTestNotification
      * @request POST:/gui/test-notification
      */

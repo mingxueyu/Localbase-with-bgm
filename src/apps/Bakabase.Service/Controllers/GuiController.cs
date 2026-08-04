@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Bakabase.Abstractions.Models.View;
 using Bakabase.Infrastructures.Components.Gui;
 using Bakabase.InsideWorld.Business.Components.Gui;
+using Bakabase.Modules.ThirdParty.Components;
 using Bootstrap.Components.Miscellaneous.ResponseBuilders;
 using Bootstrap.Models.Constants;
 using Bootstrap.Models.ResponseModels;
@@ -40,6 +41,24 @@ namespace Bakabase.Service.Controllers
             }
 
             Process.Start(new ProcessStartInfo(url) {UseShellExecute = true});
+            return BaseResponseBuilder.Ok;
+        }
+
+        [HttpGet("chrome-url")]
+        [SwaggerOperation(OperationId = "OpenUrlInChrome")]
+        public async Task<BaseResponse> OpenUrlInChrome(string url)
+        {
+            // Same http/https guard as OpenUrlInDefaultBrowser — Chrome gets
+            // launched as a child process, so anything but a plain web URL
+            // could start arbitrary executables on the machine.
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                return BaseResponseBuilder.Build(ResponseCode.InvalidPayloadOrOperation,
+                    "Only http/https URLs can be opened.");
+            }
+
+            ChromeUrlOpener.OpenUrlInChromeIfAvailable(url);
             return BaseResponseBuilder.Ok;
         }
 

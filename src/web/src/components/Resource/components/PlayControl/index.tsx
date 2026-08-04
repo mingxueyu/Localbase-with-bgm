@@ -3,6 +3,7 @@
 import type { PlayableItem, Resource as ResourceModel } from "@/core/models/Resource";
 
 import { FolderOutlined, PlayCircleOutlined } from "@ant-design/icons";
+import { TbExternalLink } from "react-icons/tb";
 import React, {
   forwardRef,
   useCallback,
@@ -119,6 +120,8 @@ const splitIntoDirs = (paths: string[], prefix: string): Directory[] => {
 };
 
 const DefaultVisibleFileCount = 5;
+
+const DlsiteWorkUrlPrefix = "https://www.dlsite.com/maniax/work/=/product_id/";
 
 /** Call the PlayItem API endpoint. */
 const playItemApi = async (resourceId: number, origin: DataOrigin, key: string) => {
@@ -246,6 +249,25 @@ const PlayControl = forwardRef<PlayControlRef, Props>(function PlayControl(
         // Non-zero code (401 auth failure, 400 bad request, ...) is a
         // legitimate response body, not a fetch error — surface it instead of
         // silently doing nothing.
+        toast.error(rsp.message ?? `Request failed (code ${rsp.code})`);
+      }
+    } catch (e) {
+      toast.error(String(e));
+    }
+  };
+
+  /** Open the item's DLsite product page in Chrome (independent of the MTool
+   *  launch above — the page stays useful for checking the CG list, patches,
+   *  reviews, etc.). */
+  const openDlsitePage = async (key: string) => {
+    try {
+      const rsp = await BApi.gui.openUrlInChrome({
+        url: `${DlsiteWorkUrlPrefix}${key}.html`,
+      });
+
+      if (!rsp.code) {
+        toast.success(t<string>("Opened"));
+      } else {
         toast.error(rsp.message ?? `Request failed (code ${rsp.code})`);
       }
     } catch (e) {
@@ -408,18 +430,34 @@ const PlayControl = forwardRef<PlayControlRef, Props>(function PlayControl(
         {!isFileSystemModal && (
           <div className={"flex flex-wrap gap-1 pb-2 overflow-y-auto max-h-[60vh]"}>
             {modalItems.map((item) => (
-              <Button
+              <div
                 key={`${item.origin}-${item.key}`}
-                className={"whitespace-break-spaces py-2 h-auto text-left"}
-                radius={"sm"}
-                size={"sm"}
-                onPress={() => playItem(item)}
+                className={"flex items-center gap-1"}
               >
-                <PlayCircleOutlined className={"text-base"} />
-                <span className={"break-all overflow-hidden text-ellipsis"}>
-                  {item.displayName ?? item.key}
-                </span>
-              </Button>
+                <Button
+                  className={"whitespace-break-spaces py-2 h-auto text-left"}
+                  radius={"sm"}
+                  size={"sm"}
+                  onPress={() => playItem(item)}
+                >
+                  <PlayCircleOutlined className={"text-base"} />
+                  <span className={"break-all overflow-hidden text-ellipsis"}>
+                    {item.displayName ?? item.key}
+                  </span>
+                </Button>
+                {item.origin === DataOrigin.DLsite && (
+                  <Button
+                    isIconOnly
+                    radius={"sm"}
+                    size={"sm"}
+                    variant={"light"}
+                    title={t<string>("resource.playControl.modal.openDlsitePage")}
+                    onPress={() => openDlsitePage(item.key)}
+                  >
+                    <TbExternalLink className={"text-base"} />
+                  </Button>
+                )}
+              </div>
             ))}
           </div>
         )}
