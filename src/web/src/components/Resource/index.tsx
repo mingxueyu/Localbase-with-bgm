@@ -38,6 +38,7 @@ import {
 } from "@ant-design/icons";
 import { ControlledMenu } from "@szhsin/react-menu";
 import { AiOutlineFolderOpen, AiOutlinePlayCircle, AiOutlineSync } from "react-icons/ai";
+import { TbExternalLink } from "react-icons/tb";
 import moment from "moment";
 
 import StandardValueRenderer from "../StandardValue/ValueRenderer";
@@ -131,6 +132,7 @@ const PlayButton: React.FC<PlayControlPortalProps> = ({
   fsDiscoveryStatus,
   onPlaySource,
   onOpenFolder,
+  onOpenDlsitePage,
   onNotFound,
   triggerFsDiscovery,
 }) => {
@@ -182,6 +184,22 @@ const PlayButton: React.FC<PlayControlPortalProps> = ({
       });
     }
 
+    // The DLsite product page is distinct from the play action (which now
+    // launches the local game via MTool) — surface it next to the play entries
+    // so browsing the page stays one click away.
+    const dlsiteSource = sources.find((s) => s.source === DataOrigin.DLsite);
+
+    if (dlsiteSource && dlsiteSource.items.length > 0 && onOpenDlsitePage) {
+      result.push({
+        key: "dlsite-page",
+        type: "source",
+        source: DataOrigin.DLsite,
+        icon: <TbExternalLink className="text-base" />,
+        label: t("resource.playControl.modal.openDlsitePage"),
+        onClick: () => onOpenDlsitePage(dlsiteSource.items[0]!.key),
+      });
+    }
+
     if (hasPath) {
       result.push({
         key: "openFolder",
@@ -203,7 +221,7 @@ const PlayButton: React.FC<PlayControlPortalProps> = ({
     }
 
     return result;
-  }, [status, sources, fsDiscoveryStatus, hasPath, t, onPlaySource, onOpenFolder, onNotFound]);
+  }, [status, sources, fsDiscoveryStatus, hasPath, t, onPlaySource, onOpenFolder, onOpenDlsitePage, onNotFound]);
 
   // Trigger FS discovery when FS button is visible
   const fsIsVisible = entries.some((e) => e.source === DataOrigin.FileSystem);

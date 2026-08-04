@@ -56,6 +56,8 @@ export type PlayControlPortalProps = {
   onNotFound: () => void;
   /** Trigger FileSystem SSE discovery (call when FS button becomes visible) */
   triggerFsDiscovery: () => void;
+  /** Open a DLsite item's product page in Chrome (called from the portal's own UI) */
+  onOpenDlsitePage?: (key: string) => void;
 };
 
 type Props = {
@@ -125,11 +127,10 @@ const DlsiteWorkUrlPrefix = "https://www.dlsite.com/maniax/work/=/product_id/";
 
 /** Call the PlayItem API endpoint. */
 const playItemApi = async (resourceId: number, origin: DataOrigin, key: string) => {
-  const endpoint = envConfig.apiEndpoint || "";
-  const url = `${endpoint}/resource/${resourceId}/play-item?origin=${origin}&key=${encodeURIComponent(key)}`;
-  const rsp = await fetch(url);
-
-  return rsp.json();
+  // BApi attaches the auth cookie + X-Bakabase-Token header; a bare fetch
+  // against the cross-origin API endpoint (localhost:3000 -> localhost:8080)
+  // sends neither, and the endpoint now requires auth (401).
+  return BApi.resource.playResourceItem(resourceId, { origin, key });
 };
 
 export type PlayControlRef = {
@@ -344,6 +345,7 @@ const PlayControl = forwardRef<PlayControlRef, Props>(function PlayControl(
         triggerFsDiscovery={() => resolution.triggerDiscovery(DataOrigin.FileSystem)}
         onNotFound={handleNotFound}
         onOpenFolder={handleOpenFolder}
+        onOpenDlsitePage={openDlsitePage}
         onPlaySource={handlePlaySource}
       />
       <Modal
