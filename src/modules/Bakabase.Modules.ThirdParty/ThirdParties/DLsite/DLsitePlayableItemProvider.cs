@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Bakabase.Abstractions.Models.Domain;
@@ -20,42 +19,18 @@ public class DLsitePlayableItemProvider : IPlayableItemProvider
 {
     private readonly IDLsiteWorkService _workService;
     private readonly IBOptions<IDLsiteOptions> _options;
+    private readonly MToolLaunchScriptGenerator _launchScriptGenerator;
     private readonly ILogger<DLsitePlayableItemProvider> _logger;
-
-    /// <summary>
-    /// Default MTool install root used when <see cref="IDLsiteOptions.MToolPath"/>
-    /// isn't configured.
-    /// </summary>
-    private const string DefaultMToolPath = @"F:\galgame\MTool";
-
-    /// <summary>
-    /// The launch script MTool generates next to a game once it has been
-    /// configured inside MTool. Running it injects the translation hook and
-    /// opens MTool in one go — same as the user double-clicking it.
-    /// </summary>
-    private const string MToolLaunchBatFileName = "与工具一同启动.bat";
-
-    /// <summary>
-    /// Exe names that are game support files rather than the game itself.
-    /// </summary>
-    private static readonly HashSet<string> AuxiliaryExeNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "notification_helper.exe",
-        "config.exe",
-        "unitycrashhandler32.exe",
-        "unitycrashhandler64.exe",
-        "unins000.exe",
-        "unins001.exe",
-        "unins002.exe"
-    };
 
     public DLsitePlayableItemProvider(
         IDLsiteWorkService workService,
         IBOptions<IDLsiteOptions> options,
+        MToolLaunchScriptGenerator launchScriptGenerator,
         ILogger<DLsitePlayableItemProvider> logger)
     {
         _workService = workService;
         _options = options;
+        _launchScriptGenerator = launchScriptGenerator;
         _logger = logger;
     }
 
@@ -103,39 +78,44 @@ public class DLsitePlayableItemProvider : IPlayableItemProvider
             return Task.CompletedTask;
         }
 
-        // MTool install must be present; otherwise the product page is the
-        // best we can do.
         var mToolRoot = string.IsNullOrWhiteSpace(_options.Value.MToolPath)
-            ? DefaultMToolPath
+            ? MToolLaunchScriptGenerator.DefaultMToolPath
             : _options.Value.MToolPath;
         var mToolToolDir = Path.Combine(mToolRoot, "Tool");
-        var nwExe = Path.Combine(mToolToolDir, "nw.exe");
-        var injectExe = Path.Combine(mToolToolDir, "loaders", "inject.exe");
-        if (!File.Exists(nwExe) || !File.Exists(injectExe))
-        {
-            ChromeUrlOpener.OpenUrlInChromeIfAvailable(url);
-            return Task.CompletedTask;
-        }
 
         // 1. The game was already configured in MTool, which generated a
         //    launch script next to the game that injects the translation hook
         //    and opens MTool. Just run it, exactly as a manual double-click.
         //    (The script embeds MTool's path as of its creation; if MTool was
         //    moved since, MTool itself prompts to regenerate the script.)
-        var launchBat = Path.Combine(gameDir, MToolLaunchBatFileName);
-        if (File.Exists(launchBat) && LaunchBatTargetsExistingGameCopy(launchBat))
+        var launchBat = Path.Combine(gameDir, MToolLaunchScriptGenerator.LaunchBatFileName);
+        if (File.Exists(launchBat) && MToolLaunchScriptGenerator.LaunchBatTargetsExistingGameCopy(launchBat))
         {
             StartHiddenCmd(launchBat, gameDir);
             return Task.CompletedTask;
         }
 
-        // 2. Not configured in MTool yet: launch the game directly so it's
-        //    immediately playable, and open MTool so the user can drop the
-        //    exe in once. MTool then generates the launch script, and step 1
-        //    takes over from the next play click on.
-        var gameExe = FindMainGameExe(gameDir);
+        // 1.5. No working script yet (missing or its copy is gone): auto-generate
+        //      one the way MTool would — copy the game to MTool_Game_Tmp for
+        //      non-ASCII paths, deploy the engine hook, write the script. First
+        //      play click after a game is added pays the copy cost; the
+        //      MToolLaunchScriptSync task pre-warms everything at startup.
+        if (File.Exists(Path.Combine(mToolToolDir, "nw.exe")) &&
+            File.Exists(Path.Combine(mToolToolDir, "loaders", "inject.exe")) &&
+            _launchScriptGenerator.TryEnsureLaunchScript(gameDir, ct))
+        {
+            StartHiddenCmd(launchBat, gameDir);
+            return Task.CompletedTask;
+        }
+
+        // 2. Not configured in MTool yet (or unsupported engine): launch the
+        //    game directly so it's immediately playable, and open MTool so the
+        //    user can drop the exe in once. MTool then generates the launch
+        //    script, and step 1 takes over from the next play click on.
+        var gameExe = _launchScriptGenerator.FindMainGameExe(gameDir);
         if (gameExe != null)
         {
+            var nwExe = Path.Combine(mToolToolDir, "nw.exe");
             StartProcess(gameExe, Path.GetDirectoryName(gameExe), null);
 
             try
@@ -155,137 +135,6 @@ public class DLsitePlayableItemProvider : IPlayableItemProvider
         // 3. No playable exe found under the game folder — product page it is.
         ChromeUrlOpener.OpenUrlInChromeIfAvailable(url);
         return Task.CompletedTask;
-    }
-
-    /// <summary>
-    /// Finds the main game executable under <paramref name="dir"/>, scanning up
-    /// to two levels deep (some games nest their exe one folder down). Support
-    /// exes (Unity crash handler, config tool, uninstallers) are ignored.
-    /// </summary>
-    private static string? FindMainGameExe(string dir)
-    {
-        var candidates = new List<(string Path, int Score)>();
-        var dirName = Path.GetFileName(dir.TrimEnd('\\', '/'));
-
-        void Scan(string current, int depth)
-        {
-            foreach (var file in SafeEnumerateFiles(current, "*.exe"))
-            {
-                var fileName = Path.GetFileName(file);
-                if (AuxiliaryExeNames.Contains(fileName))
-                {
-                    continue;
-                }
-
-                candidates.Add((file, Score(fileName, dirName)));
-            }
-
-            if (depth >= 2)
-            {
-                return;
-            }
-
-            foreach (var sub in SafeEnumerateDirectories(current))
-            {
-                Scan(sub, depth + 1);
-            }
-        }
-
-        Scan(dir, 0);
-        return candidates.OrderByDescending(c => c.Score).Select(c => c.Path).FirstOrDefault();
-    }
-
-    private static int Score(string fileName, string dirName)
-    {
-        if (fileName.Equals("Game.exe", StringComparison.OrdinalIgnoreCase))
-        {
-            return 100;
-        }
-
-        if (fileName.Equals("nw.exe", StringComparison.OrdinalIgnoreCase))
-        {
-            return 90;
-        }
-
-        // Game folders often carry a "[RJxxxxxx]" suffix; drop it before
-        // comparing so "Lilitales~莉莉传说~ [RJ137150]" matches "Lilitales_cn".
-        var dirBase = StripTrailingBrackets(dirName);
-        var fileBase = Path.GetFileNameWithoutExtension(fileName);
-        if (fileBase.StartsWith(dirBase, StringComparison.OrdinalIgnoreCase) ||
-            dirBase.StartsWith(fileBase, StringComparison.OrdinalIgnoreCase))
-        {
-            return 80;
-        }
-
-        return 60;
-    }
-
-    private static string StripTrailingBrackets(string name)
-    {
-        while (true)
-        {
-            var lastOpen = name.LastIndexOf('[');
-            if (lastOpen > 0 && name.EndsWith(']') && lastOpen < name.Length - 1)
-            {
-                name = name[..lastOpen].TrimEnd(' ', '-', '_');
-            }
-            else
-            {
-                return name;
-            }
-        }
-    }
-
-    private static IEnumerable<string> SafeEnumerateFiles(string dir, string pattern)
-    {
-        try
-        {
-            return Directory.EnumerateFiles(dir, pattern);
-        }
-        catch (Exception)
-        {
-            return [];
-        }
-    }
-
-    private static IEnumerable<string> SafeEnumerateDirectories(string dir)
-    {
-        try
-        {
-            return Directory.EnumerateDirectories(dir);
-        }
-        catch (Exception)
-        {
-            return [];
-        }
-    }
-
-    /// <summary>
-    /// MTool's launch script targets a copy of the game under
-    /// C:\Users\Public\MTool_Game_Tmp\&lt;hash&gt; (MTool copies games whose
-    /// path contains non-ASCII characters there). When that copy is gone —
-    /// temp cleanup, reinstall — the script still runs, but the injector
-    /// exits with ERROR_FILE_NOT_FOUND ("CPW exit with errorcode 2") and the
-    /// game never starts. Detect that and fall through to launching the
-    /// original exe instead of the dead script.
-    /// </summary>
-    private static bool LaunchBatTargetsExistingGameCopy(string batPath)
-    {
-        try
-        {
-            var text = File.ReadAllText(batPath);
-            var m = Regex.Match(text, @"loaders[\\/]inject\.exe""\s+""([^""]+\.exe)""");
-            if (!m.Success)
-            {
-                return true; // not the MTool-generated shape — run it as-is
-            }
-
-            return File.Exists(m.Groups[1].Value);
-        }
-        catch (Exception)
-        {
-            return true;
-        }
     }
 
     /// <summary>

@@ -393,6 +393,15 @@ The version of lux is not limited.</value>
   <data name="BTask_MessageOnInterruption_MoveFiles" xml:space="preserve">
     <value>Some files are still in the process of being moved; forcibly interrupting may result in incomplete target files or folders.</value>
   </data>
+  <data name="BTask_Name_MToolLaunchScriptSync" xml:space="preserve">
+    <value>MTool launch script sync</value>
+  </data>
+  <data name="BTask_Description_MToolLaunchScriptSync" xml:space="preserve">
+    <value>Generate or repair the launch script (与工具一同启动.bat) for DLsite games</value>
+  </data>
+  <data name="BTask_MessageOnInterruption_MToolLaunchScriptSync" xml:space="preserve">
+    <value>Some launch scripts are still being generated or repaired; forcibly interrupting may leave games without a working launch script.</value>
+  </data>
   <data name="BTask_FailedToRunTaskDueToConflict" xml:space="preserve">
     <value>Task conflict detected: Task [{0}] cannot run simultaneously with tasks [{1}]</value>
   </data>

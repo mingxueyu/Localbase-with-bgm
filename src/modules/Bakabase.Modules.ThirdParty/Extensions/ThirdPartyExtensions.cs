@@ -73,6 +73,7 @@ public static class ThirdPartyExtensions
             .DLsite);
         services.AddSingleton<IBOptions<IDLsiteOptions>>(x => x.GetRequiredService<IBOptions<TDLsiteOptions>>());
         services.TryAddSingleton<DLsiteClient>();
+        services.TryAddSingleton<MToolLaunchScriptGenerator>();
 
         services.AddBakabaseHttpClient<ExHentaiHttpMessageHandler<TExHentaiOptions>>(
             InternalOptions.HttpClientNames
