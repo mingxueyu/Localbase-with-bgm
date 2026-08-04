@@ -60,6 +60,8 @@ public class DLsiteCoverProvider : ICoverProvider
         return await DownloadCoversAsync(dlsiteLink!, ct);
     }
 
+    private const int MaxConcurrentDownloads = 8;
+
     private async Task<List<string>?> DownloadCoversAsync(ResourceSourceLink link, CancellationToken ct)
     {
         if (link.CoverUrls is not { Count: > 0 }) return null;
@@ -68,24 +70,13 @@ public class DLsiteCoverProvider : ICoverProvider
         Directory.CreateDirectory(coverDir);
 
         var httpClient = _httpClientFactory.CreateClient(InternalOptions.HttpClientNames.DLsite);
-        var localPaths = new List<string>();
-        for (var i = 0; i < link.CoverUrls.Count; i++)
-        {
-            var url = link.CoverUrls[i];
-            try
-            {
-                var imageData = await httpClient.GetByteArrayAsync(url, ct);
-                var ext = Path.GetExtension(new Uri(url).AbsolutePath);
-                if (string.IsNullOrEmpty(ext)) ext = ".jpg";
-                var localPath = Path.Combine(coverDir, $"{i}{ext}");
-                await File.WriteAllBytesAsync(localPath, imageData, ct);
-                localPaths.Add(localPath);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to download cover from {Url}", url);
-            }
-        }
+        using var semaphore = new SemaphoreSlim(MaxConcurrentDownloads);
+        var downloads = await Task.WhenAll(link.CoverUrls.Select((url, i) =>
+            DownloadCoverAsync(httpClient, url, i, coverDir, semaphore, ct)));
+        var localPaths = downloads.Where(p => p.Path != null)
+            .OrderBy(p => p.Index)
+            .Select(p => p.Path!)
+            .ToList();
 
         if (localPaths.Count > 0)
         {
@@ -99,6 +90,30 @@ public class DLsiteCoverProvider : ICoverProvider
             link.CoverDownloadFailedAt = DateTime.Now;
             await _sourceLinkService.Update(link);
             return null;
+        }
+    }
+
+    private async Task<(int Index, string? Path)> DownloadCoverAsync(HttpClient httpClient, string url, int index,
+        string coverDir, SemaphoreSlim semaphore, CancellationToken ct)
+    {
+        await semaphore.WaitAsync(ct);
+        try
+        {
+            var imageData = await httpClient.GetByteArrayAsync(url, ct);
+            var ext = Path.GetExtension(new Uri(url).AbsolutePath);
+            if (string.IsNullOrEmpty(ext)) ext = ".jpg";
+            var localPath = Path.Combine(coverDir, $"{index}{ext}");
+            await File.WriteAllBytesAsync(localPath, imageData, ct);
+            return (index, localPath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to download cover from {Url}", url);
+            return (index, null);
+        }
+        finally
+        {
+            semaphore.Release();
         }
     }
 
