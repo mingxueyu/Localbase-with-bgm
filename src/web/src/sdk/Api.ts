@@ -1358,6 +1358,7 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomain
   deleteArchiveAfterExtraction: boolean;
   /** @format int32 */
   autoSyncIntervalMinutes?: number;
+  mToolPath?: string;
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsDomainDownloaderGlobalOptions {
@@ -1629,6 +1630,7 @@ export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputD
   requestTimeout?: number;
   showCover?: boolean;
   deleteArchiveAfterExtraction?: boolean;
+  mToolPath?: string;
 }
 
 export interface BakabaseInsideWorldBusinessComponentsConfigurationsModelsInputDownloaderGlobalOptionsPatchInputModel {

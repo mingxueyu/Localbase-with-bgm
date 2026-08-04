@@ -1268,6 +1268,11 @@ namespace Bakabase.Service.Controllers
                 {
                     options.ScanFolders = model.ScanFolders;
                 }
+
+                if (model.MToolPath != null)
+                {
+                    options.MToolPath = model.MToolPath;
+                }
             });
             return BaseResponseBuilder.Ok;
         }

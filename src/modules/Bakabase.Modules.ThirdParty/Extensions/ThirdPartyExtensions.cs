@@ -51,7 +51,7 @@ public static class ThirdPartyExtensions
         this IServiceCollection services)
         where TBilibiliOptions : class, IThirdPartyHttpClientOptions, new()
         where TBangumiOptions : class, IThirdPartyHttpClientOptions, new()
-        where TDLsiteOptions : class, IThirdPartyHttpClientOptions, new()
+        where TDLsiteOptions : class, IThirdPartyHttpClientOptions, IDLsiteOptions, new()
         where TExHentaiOptions : class, IThirdPartyHttpClientOptions, new()
         where TPixivOptions : class, IThirdPartyHttpClientOptions, new()
         where TSoulPlusOptions : class, ISoulPlusOptions, new()
@@ -71,6 +71,7 @@ public static class ThirdPartyExtensions
         services.AddBakabaseHttpClient<DLsiteHttpMessageHandler<TDLsiteOptions>>(InternalOptions
             .HttpClientNames
             .DLsite);
+        services.AddSingleton<IBOptions<IDLsiteOptions>>(x => x.GetRequiredService<IBOptions<TDLsiteOptions>>());
         services.TryAddSingleton<DLsiteClient>();
 
         services.AddBakabaseHttpClient<ExHentaiHttpMessageHandler<TExHentaiOptions>>(

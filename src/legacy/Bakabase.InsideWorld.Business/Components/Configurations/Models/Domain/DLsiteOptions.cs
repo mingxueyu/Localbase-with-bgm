@@ -4,7 +4,6 @@ using Bakabase.InsideWorld.Business.Components.Downloader.Abstractions.Models;
 using Bakabase.InsideWorld.Business.Components.Downloader.Components;
 using Bakabase.Modules.ThirdParty.Abstractions.Http;
 using Bootstrap.Components.Configuration.Abstractions;
-
 namespace Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain;
 
 public class DLsiteAccount
@@ -14,7 +13,7 @@ public class DLsiteAccount
 }
 
 [Options(fileKey: "third-party-dlsite")]
-public record DLsiteOptions : ISimpleDownloaderOptionsHolder, IThirdPartyHttpClientOptions
+public record DLsiteOptions : ISimpleDownloaderOptionsHolder, IThirdPartyHttpClientOptions, IDLsiteOptions
 {
     public List<DLsiteAccount>? Accounts { get; set; }
 
@@ -55,4 +54,12 @@ public record DLsiteOptions : ISimpleDownloaderOptionsHolder, IThirdPartyHttpCli
     /// Auto-sync interval in minutes. 0 or null = disabled.
     /// </summary>
     public int? AutoSyncIntervalMinutes { get; set; }
+
+    /// <summary>
+    /// Root folder of the MTool installation (the directory containing the
+    /// "Tool" folder with nw.exe). When set, DLsite playback launches the
+    /// local game through MTool for on-the-fly translation; when empty,
+    /// playback falls back to opening the DLsite product page.
+    /// </summary>
+    public string? MToolPath { get; set; }
 }

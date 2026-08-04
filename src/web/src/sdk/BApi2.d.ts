@@ -7708,6 +7708,7 @@ export interface components {
             deleteArchiveAfterExtraction: boolean;
             /** Format: int32 */
             autoSyncIntervalMinutes?: number;
+            mToolPath?: string;
         };
         "Bakabase.InsideWorld.Business.Components.Configurations.Models.Domain.DownloaderGlobalOptions": {
             autoStartAfterCreation: boolean;
@@ -7967,6 +7968,7 @@ export interface components {
             requestTimeout?: number;
             showCover?: boolean;
             deleteArchiveAfterExtraction?: boolean;
+            mToolPath?: string;
         };
         "Bakabase.InsideWorld.Business.Components.Configurations.Models.Input.DownloaderGlobalOptionsPatchInputModel": {
             autoStartAfterCreation?: boolean;
