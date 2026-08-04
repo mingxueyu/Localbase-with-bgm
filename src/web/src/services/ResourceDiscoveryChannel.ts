@@ -63,7 +63,11 @@ class ResourceDiscoveryChannel {
 
       console.log("[ResourceDiscoveryChannel] Connecting to SSE:", url);
 
-      this.eventSource = new EventSource(url);
+      // EventSource defaults withCredentials=false, so cross-origin dev requests
+      // (localhost:3000 → 8080) drop the `bakabase_token` cookie and the backend
+      // rejects with 401. Send it explicitly, matching the `credentials: "include"`
+      // used by BApi for regular API calls.
+      this.eventSource = new EventSource(url, { withCredentials: true });
 
       this.eventSource.onopen = () => {
         console.log("[ResourceDiscoveryChannel] SSE connection established");
