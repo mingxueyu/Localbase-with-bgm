@@ -159,7 +159,7 @@ const Resources = forwardRef<ResourcesRef, Props>(
               forceUpdate();
             }
           }}
-          className={"grow min-h-[0] overflow-hidden"}
+          className={"grow min-h-[0] overflow-hidden pb-14"}
           onWheel={(e) => {
             if (e.deltaY < 0 && scrollTopRef.current == 0) {
               onScrollToTop?.();
