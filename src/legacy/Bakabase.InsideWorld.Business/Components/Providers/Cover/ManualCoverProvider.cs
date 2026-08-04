@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -31,6 +32,13 @@ public class ManualCoverProvider : ICoverProvider
             .Select(x => x.Value as List<string>)
             .OfType<List<string>>()
             .FirstOrDefault(x => x.Any());
+
+        // Only local file paths count as manual covers. URL values (e.g. written
+        // by an enhancer that mirrored a third-party source's cover URLs) must
+        // not short-circuit the source cover providers — the source provider is
+        // the one that downloads them to local storage.
+        covers = covers?.Where(c => !c.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                                    !c.StartsWith("https://", StringComparison.OrdinalIgnoreCase)).ToList();
 
         return Task.FromResult(covers is { Count: > 0 } ? covers : null);
     }

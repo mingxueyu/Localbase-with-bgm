@@ -59,17 +59,18 @@ public class ResourceDataTask : AbstractPredefinedBTaskBuilder
             // Phase 1: Cover providers — resolve if any applicable provider is NotStarted or Failed
             try
             {
-                var needsCoverWork = coverProviders
-                    .Where(p => p.AppliesTo(resource))
-                    .Any(p =>
-                    {
-                        var status = p.GetStatus(resource);
-                        return status == DataStatus.NotStarted || status == DataStatus.Failed;
-                    });
-
-                if (needsCoverWork)
+                // Work each applicable provider directly instead of going through
+                // CoverProviderService.ResolveCoversAsync: that chain short-circuits
+                // on the first provider returning covers (ManualCoverProvider at
+                // priority 0), so a Reserved-Cover value would leave third-party
+                // providers like DLsite stuck in NotStarted forever.
+                foreach (var coverProvider in coverProviders.Where(p => p.AppliesTo(resource)))
                 {
-                    await coverProviderService.ResolveCoversAsync(resource, ct);
+                    var status = coverProvider.GetStatus(resource);
+                    if (status is DataStatus.NotStarted or DataStatus.Failed)
+                    {
+                        await coverProvider.GetCoversAsync(resource, ct);
+                    }
                 }
             }
             catch (Exception ex)

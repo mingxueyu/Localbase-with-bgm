@@ -41,6 +41,7 @@ namespace Bakabase.Service.Components
                 Assembly.GetAssembly(SpecificTypeUtils<ResourceOptions>.Type)!,
                 Assembly.GetAssembly(SpecificTypeUtils<UIOptions>.Type)!,
                 Assembly.GetAssembly(SpecificTypeUtils<TaskOptions>.Type)!,
+                Assembly.GetAssembly(SpecificTypeUtils<Bakabase.Modules.ThirdParty.ThirdParties.Bangumi.BangumiOptions>.Type)!,
             ];
 
         protected override string OverrideFeAddress(string feAddress)
