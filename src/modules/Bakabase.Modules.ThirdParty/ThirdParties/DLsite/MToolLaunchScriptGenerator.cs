@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Threading;
 using Bakabase.Modules.ThirdParty.Abstractions.Http;
@@ -382,6 +383,11 @@ public class MToolLaunchScriptGenerator
     private static void WriteGameLaunchConfigFor(string mToolToolDir, string gameDir, string mainExe,
         EngineKind engine, string hookDll, CancellationToken ct)
     {
+        // The UI library record (gameLib\*.gljson) is keyed on the *original*
+        // exe path — the same game must appear in MTool's library whether it
+        // runs in place or from a copy, exactly like a manually dragged one.
+        WriteGameLibConfig(mToolToolDir, gameDir, mainExe, engine, hookDll);
+
         if (IsPureAscii(gameDir))
         {
             WriteGameLaunchConfig(mToolToolDir, gameExe: mainExe, originalExe: mainExe, engine, hookDll);
@@ -467,6 +473,81 @@ public class MToolLaunchScriptGenerator
         }
     }
 
+    /// <summary>
+    /// Writes MTool's game-library record (Tool\gameLib\&lt;hash&gt;.gljson) so the
+    /// game appears in the MTool UI library exactly like a manually dragged one.
+    /// Format captured live from a UI launch (学園特警部, 0805): the record name
+    /// is MD5(UTF-8(original exe path, lowercased)) — the UI's libConfKey — and
+    /// the JSON mirrors the captured gljson: launch params (no top-level
+    /// gameExe/dllPath — those live in constArgs, dllPath relative to Tool)
+    /// plus a libConf block with path/libConfKey/added/lastLaunchInLib.
+    /// </summary>
+    private static void WriteGameLibConfig(string mToolToolDir, string gameDir, string mainExe,
+        EngineKind engine, string hookDll)
+    {
+        try
+        {
+            var libDir = Path.Combine(mToolToolDir, "gameLib");
+            Directory.CreateDirectory(libDir);
+            var recordName = Md5HexUtf8(mainExe.ToLowerInvariant());
+            var isWolf = engine == EngineKind.Wolf;
+            var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+            var dirName = Path.GetFileName(gameDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) ?? "";
+            var title = Regex.Replace(dirName, @"\s*\[RJ\d+\]\s*$", "");
+
+            var config = new Dictionary<string, object?>
+            {
+                ["injectAtOEP"] = true,
+                ["makeLaunchBat"] = true,
+                ["lazyInject"] = false,
+                ["injectOnTheFly"] = false,
+                ["waitExternalInject"] = false,
+                ["packageRelease"] = false,
+                ["selfNWStart"] = false,
+                ["largeAddressAware"] = false,
+                ["argAppend"] = "",
+                ["forceStartGameOnly"] = false,
+                ["constArgs"] = new Dictionary<string, object?>
+                {
+                    ["gameExe"] = mainExe,
+                    ["dllPath"] = $@"loaders\{hookDll}",
+                    ["is64Bit"] = Is64BitExe(mainExe),
+                    ["needEnglishPath"] = isWolf,
+                    ["needEnglishExe"] = isWolf,
+                    ["engPathRegxp"] = isWolf ? @"/Data|Save|_NetDownloadData|Game\.ini|Data\.wolf/" : null,
+                    ["envAppend"] = new Dictionary<string, object?>()
+                },
+                ["libConf"] = new Dictionary<string, object?>
+                {
+                    ["path"] = mainExe,
+                    ["libConfKey"] = recordName,
+                    ["added"] = now,
+                    ["lastLaunchInLib"] = now,
+                    ["engine"] = "",
+                    ["title"] = title,
+                    ["titleTrs"] = title,
+                    ["titleUser"] = "",
+                    ["icon"] = "",
+                    ["pic"] = "",
+                    ["comment"] = ""
+                }
+            };
+
+            var json = JsonSerializer.Serialize(config, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                IndentSize = 4
+            });
+            File.WriteAllText(Path.Combine(libDir, recordName + ".gljson"), json, new UTF8Encoding(false));
+        }
+        catch (Exception e)
+        {
+            // Like the gameLaunchs record, the library entry is an enhancement —
+            // a failure here must not break script generation or playback.
+            Console.Error.WriteLine($"Failed to write MTool gameLib config for {mainExe}: {e.Message}");
+        }
+    }
+
     private static string? ResolveHookDll(EngineKind engine, string mainExe)
     {
         // MV and MZ share the mzHook* family — MTool's UI never uses mvHook
@@ -514,6 +595,16 @@ public class MToolLaunchScriptGenerator
             if (SafeEnumerateFiles(dir, "*.rvproj").Any() || SafeEnumerateFiles(dir, "*.ssprj").Any())
             {
                 return EngineKind.Srpg;
+            }
+
+            // NW.js shell games (single-file packed RPG Maker titles like
+            // 学園特警部, whose 1GB Game_boxed.exe keeps only a save folder
+            // under www) carry no rmmz/rpg_core marker. MTool treats every
+            // NW.js game as MV/MZ and hooks mzHook32/mzHook by bitness — the
+            // www directory is the shell's signature, mirror that.
+            if (Directory.Exists(Path.Combine(dir, "www")))
+            {
+                return EngineKind.Mv;
             }
         }
 
