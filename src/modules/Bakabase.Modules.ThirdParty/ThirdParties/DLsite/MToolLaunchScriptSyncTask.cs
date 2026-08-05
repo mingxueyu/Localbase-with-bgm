@@ -12,9 +12,9 @@ namespace Bakabase.Modules.ThirdParty.ThirdParties.DLsite;
 
 /// <summary>
 /// One-shot startup task that generates "与工具一同启动.bat" for every DLsite
-/// game that lacks one (and recreates the MTool_Game_Tmp copy for scripts whose
-/// copy is gone). Everything the MTool pipeline needs is in place before the
-/// user clicks play, so playback never falls back to the manual flow.
+/// game that lacks one (and rewrites copy-era scripts whose inject target is
+/// gone). Everything the MTool pipeline needs is in place before the user
+/// clicks play, so playback never falls back to the manual flow.
 /// </summary>
 public class MToolLaunchScriptSyncTask : AbstractPredefinedBTaskBuilder
 {

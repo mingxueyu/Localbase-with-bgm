@@ -16,16 +16,14 @@ namespace Bakabase.Modules.ThirdParty.ThirdParties.DLsite;
 /// <summary>
 /// Generates and repairs the MTool launch script ("与工具一同启动.bat") for DLsite
 /// games, reproducing MTool's own mechanism:
-///   - Games whose folder path contains non-ASCII characters are copied verbatim
-///     to C:\Users\Public\MTool_Game_Tmp\&lt;hash&gt;, where the hash is the MD5
-///     (UTF-8) of the exe path MTool was configured with — reverse-engineered from
-///     the existing 21 copies / gameLaunchs records on this machine
-///     (wolf games hash their MTool_Game.exe path, the others their Game.exe path).
-///   - Wolf RPG Editor games get MTool's bundled engine (loaders\Wolf\Wolfexe*)
-///     deployed as MTool_Game.exe, chosen by nearest engine exe size.
-///   - The launch script then injects the engine-specific hook and opens MTool,
-///     exactly like MTool's own generated file (UTF-8 no BOM, CRLF).
-/// Games on pure-ASCII paths need no copy — MTool runs them in place.
+///   - Every game runs in place from its original folder, ASCII path or not —
+///     MTool's modern mzHook flow handles non-ASCII paths natively (recorded
+///     0805), so no whole-game copy to MTool_Game_Tmp is made anymore.
+///   - The script injects the engine-specific hook and opens MTool, exactly
+///     like MTool's own generated file (UTF-8 no BOM, CRLF), with a %~dp0
+///     relative inject target so it stays valid wherever the folder lives.
+///   - Companion config records (gameLaunchs\&lt;md5&gt; + gameLib\&lt;md5&gt;.gljson)
+///     are written so MTool's UI lists the game and keeps its data editable.
 /// </summary>
 public class MToolLaunchScriptGenerator
 {
@@ -34,9 +32,6 @@ public class MToolLaunchScriptGenerator
 
     /// <summary>Default MTool install root used when IDLsiteOptions.MToolPath isn't configured.</summary>
     public const string DefaultMToolPath = @"F:\galgame\MTool";
-
-    /// <summary>Where MTool keeps its copies of games with non-ASCII paths.</summary>
-    private const string CopyRoot = @"C:\Users\Public\MTool_Game_Tmp";
 
     /// <summary>Exe names that are game support files rather than the game itself.</summary>
     private static readonly HashSet<string> AuxiliaryExeNames = new(StringComparer.OrdinalIgnoreCase)
@@ -50,22 +45,6 @@ public class MToolLaunchScriptGenerator
         "unins002.exe"
     };
 
-    /// <summary>
-    /// MTool's bundled Wolf engines (loaders\Wolf\Wolfexe*). The exe size of the
-    /// game's own engine picks the template for new copies (exact match first,
-    /// nearest otherwise, base as last resort); existing copies carry MTool's own
-    /// deployment which is reused as-is during repairs.
-    /// </summary>
-    private static readonly (string TemplateDir, string TemplateExe, long EngineSize)[] WolfTemplates =
-    [
-        ("Wolfexe", "Game.exe", 6365184),
-        ("Wolfexe224p", "Game.exe", 6963200),
-        ("Wolfexe300p", "GamePro.exe", 7578112),
-        ("Wolfexe3322p", "GamePro.exe", 7919104),
-        ("Wolfexe350p", "GamePro.exe", 12371456),
-        ("Wolfexe3611p", "GamePro.exe", 12325376)
-    ];
-
     private enum EngineKind
     {
         Rgss,
@@ -73,6 +52,7 @@ public class MToolLaunchScriptGenerator
         Mv,
         Mz,
         Srpg,
+        Agtk,
         Unsupported
     }
 
@@ -87,14 +67,22 @@ public class MToolLaunchScriptGenerator
 
     /// <summary>
     /// Makes sure a working launch script exists for <paramref name="gameDir"/>:
-    /// generates one when missing, or recreates the MTool_Game_Tmp copy when an
-    /// existing script's target copy is gone (ghost dirs). Returns true when a
-    /// script whose inject target exists is in place afterwards.
+    /// generates one when missing, or rewrites one whose inject target is gone
+    /// (a copy-era script still pointing into the deleted MTool_Game_Tmp).
+    /// Returns true when a script whose inject target exists is in place
+    /// afterwards.
     /// </summary>
     public bool TryEnsureLaunchScript(string gameDir, CancellationToken ct)
     {
         try
         {
+            // DB-stored game dirs can carry forward slashes (registered by the
+            // watcher scripts); MTool and the gameLaunchs hash algorithm use
+            // backslashes throughout, so normalize before any Path.Combine or
+            // md5 — a mixed-separator record key would never match the one
+            // MTool computes from the exe path it knows.
+            gameDir = gameDir.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+
             var mToolRoot = string.IsNullOrWhiteSpace(_options.Value.MToolPath)
                 ? DefaultMToolPath
                 : _options.Value.MToolPath;
@@ -133,32 +121,32 @@ public class MToolLaunchScriptGenerator
             var bat = Path.Combine(gameDir, LaunchBatFileName);
             if (File.Exists(bat) && LaunchBatTargetsExistingGameCopy(bat))
             {
-                WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll, ct);
+                // Trust the script's own target + hook — MTool's ground truth
+                // for what it launches (Wolf/AGTK games run MTool's deployed
+                // MTool_Game.exe, which FindMainGameExe never picks). The
+                // record must key on that exe so the UI lookup agrees.
+                var (batTarget, batHook) = ParseLaunchBat(bat);
+                var batEngine = batHook is null ? null : EngineFromHook(batHook);
+                if (batTarget != null && batEngine != null)
+                {
+                    WriteGameLaunchConfigFor(mToolToolDir, gameDir, batTarget, batEngine.Value, batHook!);
+                }
+                else
+                {
+                    WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll);
+                }
+
                 return true;
             }
 
-            // Pure-ASCII folder: MTool runs the game in place, script only.
-            if (IsPureAscii(gameDir))
-            {
-                WriteLaunchBat(gameDir, mainExe, mToolToolDir, injectExe, nwExe, hookDll, inPlace: true);
-                WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll, ct);
-                return true;
-            }
-
-            // Non-ASCII folder: mirror MTool by copying the whole game to a hash dir.
-            // The main exe often sits in a nested subfolder (game inside a
-            // versioned child dir), so its location relative to gameDir must be
-            // preserved in the copy — the script targets the same relative spot.
-            var hash = Md5HexUtf8(mainExe);
-            var copyDir = Path.Combine(CopyRoot, hash);
-            var relExeDir = Path.GetDirectoryName(Path.GetRelativePath(gameDir, mainExe)) ?? "";
-            var copyTarget = engine == EngineKind.Wolf
-                ? Path.Combine(copyDir, relExeDir, "MTool_Game.exe")
-                : Path.Combine(copyDir, relExeDir, Path.GetFileName(mainExe));
-            EnsureCopyDir(copyDir, gameDir, engine, mToolToolDir, relExeDir, ct);
-
-            WriteLaunchBat(gameDir, copyTarget, mToolToolDir, injectExe, nwExe, hookDll, inPlace: false);
-            WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll, ct);
+            // Every game runs in place, ASCII path or not — MTool's modern
+            // mzHook flow handles non-ASCII paths natively (recorded 0805: the
+            // UI launched 254 and 学園特警部 from their original Chinese/Japanese
+            // paths, no copy involved). The old whole-game copy to
+            // MTool_Game_Tmp was an artifact of the needEnglishPath era and
+            // just multiplied disk usage for no benefit.
+            WriteLaunchBat(gameDir, mainExe, mToolToolDir, injectExe, nwExe, hookDll);
+            WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll);
             return true;
         }
         catch (OperationCanceledException)
@@ -173,188 +161,23 @@ public class MToolLaunchScriptGenerator
     }
 
     /// <summary>
-    /// Ensures the copy at <paramref name="copyDir"/> exists and is healthy. A dir
-    /// that exists but lacks the expected exe is a broken junction / leftover
-    /// ("ghost dir") and is removed first — Directory.Exists lies about those, so
-    /// the existence check goes through the actual file.
-    /// </summary>
-    private void EnsureCopyDir(string copyDir, string gameDir, EngineKind engine, string mToolToolDir, string relExeDir,
-        CancellationToken ct)
-    {
-        var expectedExe = engine == EngineKind.Wolf ? "MTool_Game.exe" : "Game.exe";
-        if (File.Exists(Path.Combine(copyDir, relExeDir, expectedExe)))
-        {
-            return; // healthy copy already in place
-        }
-
-        RemoveGhostDir(copyDir);
-        Directory.CreateDirectory(copyDir);
-        CopyDirectory(gameDir, copyDir, ct);
-
-        if (engine == EngineKind.Wolf)
-        {
-            DeployWolfExtras(gameDir, copyDir, mToolToolDir, relExeDir);
-        }
-    }
-
-    /// <summary>
-    /// Removes a stale directory at <paramref name="path"/> without following
-    /// reparse points (a broken junction must be deleted as a link, not recurse
-    /// into whatever it points at). Directory.Exists is false for broken
-    /// junctions, so existence is probed via attributes.
-    /// </summary>
-    private static void RemoveGhostDir(string path)
-    {
-        if (File.Exists(path))
-        {
-            File.Delete(path);
-            return;
-        }
-
-        try
-        {
-            var attributes = File.GetAttributes(path);
-            var isReparsePoint = (attributes & FileAttributes.ReparsePoint) != 0;
-            Directory.Delete(path, recursive: !isReparsePoint);
-        }
-        catch (Exception)
-        {
-            // nothing there (or already gone) — proceeding to create is fine
-        }
-    }
-
-    /// <summary>
-    /// Deploys MTool's Wolf engine into the copy: MTool_Game.exe (the engine MTool
-    /// launches and the script injects into), wolfDataLock.json + wolfVersionFixTo
-    /// markers, and the template's GuruGuruSMF4.dll (the game's own is kept as
-    /// _mtoolbak, matching MTool). Files MTool already deployed in the original
-    /// folder (repairs) win over templates.
-    /// </summary>
-    private void DeployWolfExtras(string gameDir, string copyDir, string mToolToolDir, string relExeDir)
-    {
-        var mToolGameExe = Path.Combine(copyDir, relExeDir, "MTool_Game.exe");
-        if (!File.Exists(mToolGameExe))
-        {
-            var original = Path.Combine(gameDir, relExeDir, "MTool_Game.exe");
-            if (File.Exists(original))
-            {
-                File.Copy(original, mToolGameExe, overwrite: true);
-            }
-            else
-            {
-                var template = PickWolfTemplate(gameDir, mToolToolDir, relExeDir);
-                File.Copy(Path.Combine(template.TemplateDir, template.TemplateExe), mToolGameExe, overwrite: true);
-            }
-        }
-
-        // Empty markers MTool always places next to its engine.
-        foreach (var (name, content) in new[]
-                 {
-                     ("wolfDataLock.json", "{}"),
-                     ("wolfVersionFixTo", "")
-                 })
-        {
-            var copyFile = Path.Combine(copyDir, relExeDir, name);
-            var originalFile = Path.Combine(gameDir, relExeDir, name);
-            if (!File.Exists(copyFile))
-            {
-                if (File.Exists(originalFile))
-                {
-                    File.Copy(originalFile, copyFile);
-                }
-                else
-                {
-                    File.WriteAllText(copyFile, content);
-                }
-            }
-        }
-
-        var copySmu = Path.Combine(copyDir, relExeDir, "GuruGuruSMF4.dll");
-        if (!File.Exists(copySmu))
-        {
-            var originalSmu = Path.Combine(gameDir, relExeDir, "GuruGuruSMF4.dll");
-            if (File.Exists(originalSmu))
-            {
-                File.Copy(originalSmu, copySmu);
-            }
-            else
-            {
-                File.Copy(Path.Combine(mToolToolDir, "loaders", "Wolf", "Wolfexe", "GuruGuruSMF4.dll"), copySmu);
-            }
-        }
-    }
-
-    private static (string TemplateDir, string TemplateExe) PickWolfTemplate(string gameDir, string mToolToolDir,
-        string relExeDir)
-    {
-        // The game's own engine exe usually sits next to the script Data; size
-        // matching against the bundled engines is the only reliable fingerprint
-        // (most game exes ship without version resources).
-        var ownSizes = new List<long>();
-        var exeDir = Path.Combine(gameDir, relExeDir);
-        var dataDir = Path.Combine(exeDir, "Data");
-        if (Directory.Exists(dataDir))
-        {
-            ownSizes.AddRange(SafeEnumerateFiles(dataDir, "*.exe").Select(FileSize));
-        }
-
-        foreach (var ownDir in SafeEnumerateDirectories(exeDir))
-        {
-            ownSizes.AddRange(SafeEnumerateFiles(ownDir, "Game*.exe").Select(FileSize));
-        }
-
-        (string, string)? best = null;
-        long bestDistance = long.MaxValue;
-        foreach (var tpl in WolfTemplates)
-        {
-            foreach (var ownSize in ownSizes)
-            {
-                var distance = Math.Abs(ownSize - tpl.EngineSize);
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    best = (tpl.TemplateDir, tpl.TemplateExe);
-                }
-            }
-        }
-
-        var templateDir = best?.Item1 ?? "Wolfexe";
-        var templateExe = best?.Item2 ?? "Game.exe";
-        return (Path.Combine(mToolToolDir, "loaders", "Wolf", templateDir), templateExe);
-    }
-
-    private static long FileSize(string path)
-    {
-        try
-        {
-            return new FileInfo(path).Length;
-        }
-        catch (Exception)
-        {
-            return 0;
-        }
-    }
-
-    /// <summary>
     /// Writes the launch script with MTool's exact shape (UTF-8 no BOM, CRLF):
     /// chcp to UTF-8, cd to the game/copy dir, inject the hook, open MTool, and
     /// the do-not-modify notices MTool appends.
     /// </summary>
     private static void WriteLaunchBat(string batDir, string targetExe, string mToolToolDir, string injectExe, string nwExe,
-        string hookDll, bool inPlace)
+        string hookDll)
     {
         var bat = Path.Combine(batDir, LaunchBatFileName);
         var exeName = Path.GetFileName(targetExe);
         // The exe often sits in a nested subfolder of the game root (the script
         // itself is always written at the root). %~dp0 expands to the script's
-        // dir, so resolve the exe relative to it — for in-place games that keeps
-        // both the working dir and inject target correct without hardcoding.
-        var relExe = inPlace ? Path.GetRelativePath(batDir, targetExe) : "";
-        var relExeDir = inPlace ? Path.GetDirectoryName(relExe) ?? "" : "";
-        var cdTarget = inPlace
-            ? (relExeDir.Length == 0 ? "%~dp0" : $@"%~dp0{relExeDir}\")
-            : Path.GetDirectoryName(targetExe);
-        var injectTarget = inPlace ? $@"%~dp0{relExe}" : targetExe;
+        // dir, so resolve the exe relative to it — that keeps both the working
+        // dir and inject target correct without hardcoding.
+        var relExe = Path.GetRelativePath(batDir, targetExe);
+        var relExeDir = Path.GetDirectoryName(relExe) ?? "";
+        var cdTarget = relExeDir.Length == 0 ? "%~dp0" : $@"%~dp0{relExeDir}\";
+        var injectTarget = $@"%~dp0{relExe}";
         // The dll argument must be an absolute path: inject.exe resolves the
         // hook dll relative to its working directory (the bat cds to the game
         // dir), so a bare file name silently injects nothing — reproduced in
@@ -376,31 +199,18 @@ public class MToolLaunchScriptGenerator
     }
 
     /// <summary>
-    /// Resolves the exe MTool actually launches (in-place path for ASCII games,
-    /// MTool_Game_Tmp copy for the rest) and writes the gameLaunchs record for
-    /// it — same target the launch script uses, so both layers agree.
+    /// Writes the gameLaunchs record for the in-place main exe — the same
+    /// target the launch script uses, so both layers agree.
     /// </summary>
     private static void WriteGameLaunchConfigFor(string mToolToolDir, string gameDir, string mainExe,
-        EngineKind engine, string hookDll, CancellationToken ct)
+        EngineKind engine, string hookDll)
     {
         // The UI library record (gameLib\*.gljson) is keyed on the *original*
-        // exe path — the same game must appear in MTool's library whether it
-        // runs in place or from a copy, exactly like a manually dragged one.
+        // exe path — the same game must appear in MTool's library exactly like
+        // a manually dragged one. Games run in place (no MTool_Game_Tmp copy),
+        // so the gameLaunchs record points at the original exe throughout.
         WriteGameLibConfig(mToolToolDir, gameDir, mainExe, engine, hookDll);
-
-        if (IsPureAscii(gameDir))
-        {
-            WriteGameLaunchConfig(mToolToolDir, gameExe: mainExe, originalExe: mainExe, engine, hookDll);
-            return;
-        }
-
-        var hash = Md5HexUtf8(mainExe);
-        var copyDir = Path.Combine(CopyRoot, hash);
-        var relExeDir = Path.GetDirectoryName(Path.GetRelativePath(gameDir, mainExe)) ?? "";
-        var copyTarget = engine == EngineKind.Wolf
-            ? Path.Combine(copyDir, relExeDir, "MTool_Game.exe")
-            : Path.Combine(copyDir, relExeDir, Path.GetFileName(mainExe));
-        WriteGameLaunchConfig(mToolToolDir, gameExe: copyTarget, originalExe: mainExe, engine, hookDll);
+        WriteGameLaunchConfig(mToolToolDir, gameExe: mainExe, originalExe: mainExe, engine, hookDll);
     }
 
     /// <summary>
@@ -408,13 +218,12 @@ public class MToolLaunchScriptGenerator
     /// game and its data stays editable. Reverse-engineered from MTool's own
     /// launch flow (www/data.json → js/logic/loaders.js → GameLoader.go()):
     ///   - record file name = MD5(UTF-8(finalExe path, lowercased)) under
-    ///     Tool\gameLaunchs\ — deliberately lowercase, unlike the copy-dir hash
-    ///     (both algorithms verified against the 43 pre-existing records)
+    ///     Tool\gameLaunchs\ (verified against the 43 pre-existing records)
     ///   - JSON mirrors JSON.stringify(P, null, 4): top-level gameExe is the
-    ///     exe MTool actually launches (in-place path, or the MTool_Game_Tmp
-    ///     copy for non-ASCII games), constArgs.gameExe keeps the original,
-    ///     dllPath is the engine hook — Wolf games additionally flag
-    ///     needEnglishPath/needEnglishExe and carry the wolf exclusion regex.
+    ///     exe MTool actually launches (the original path — games run in
+    ///     place), constArgs.gameExe is the same, dllPath is the engine
+    ///     hook — Wolf games additionally flag needEnglishPath/needEnglishExe
+    ///     and carry the wolf exclusion regex.
     /// </summary>
     private static void WriteGameLaunchConfig(string mToolToolDir, string gameExe, string originalExe,
         EngineKind engine, string hookDll)
@@ -561,6 +370,7 @@ public class MToolLaunchScriptGenerator
             EngineKind.Mv => Is64BitExe(mainExe) ? "mzHook.dll" : "mzHook32.dll",
             EngineKind.Mz => Is64BitExe(mainExe) ? "mzHook.dll" : "mzHook32.dll",
             EngineKind.Srpg => "SRPGHook.dll",
+            EngineKind.Agtk => "AgtkHook.dll",
             _ => null
         };
     }
@@ -606,6 +416,22 @@ public class MToolLaunchScriptGenerator
             {
                 return EngineKind.Mv;
             }
+
+            // Electron apps ship an asar-packed shell (resources\app.asar,
+            // like 淫界探偵アラカ) — same hook family as NW.js.
+            if (File.Exists(Path.Combine(dir, "resources", "app.asar")))
+            {
+                return EngineKind.Mv;
+            }
+
+            // AGTK (Action Game Toolkit) exports ship the cocos2d-based player:
+            // player.lib + VLC-style plugins\ + Resources\ at the game root.
+            if (File.Exists(Path.Combine(dir, "player.lib")) &&
+                Directory.Exists(Path.Combine(dir, "plugins")) &&
+                Directory.Exists(Path.Combine(dir, "Resources")))
+            {
+                return EngineKind.Agtk;
+            }
         }
 
         // Nested layouts keep markers one level down (game inside a subfolder).
@@ -635,6 +461,17 @@ public class MToolLaunchScriptGenerator
             if (SafeEnumerateFiles(sub, "*.rvproj").Any() || SafeEnumerateFiles(sub, "*.ssprj").Any())
             {
                 return EngineKind.Srpg;
+            }
+
+            if (Directory.Exists(Path.Combine(sub, "www")) ||
+                File.Exists(Path.Combine(sub, "resources", "app.asar")))
+            {
+                return EngineKind.Mv;
+            }
+
+            if (File.Exists(Path.Combine(sub, "player.lib")))
+            {
+                return EngineKind.Agtk;
             }
         }
 
@@ -698,6 +535,16 @@ public class MToolLaunchScriptGenerator
                     continue;
                 }
 
+                // Games shipping a copy of MTool itself ("复制工具到游戏"
+                // releases) carry a nested MTool\Tool tree — its nw.exe would
+                // out-score the real game exe (90 vs 60) and hijack the
+                // launch target, so its exes are never candidates.
+                if (file.Contains($"{Path.DirectorySeparatorChar}MTool{Path.DirectorySeparatorChar}Tool{Path.DirectorySeparatorChar}",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 candidates.Add((file, Score(fileName, dirName)));
             }
 
@@ -756,26 +603,21 @@ public class MToolLaunchScriptGenerator
     }
 
     /// <summary>
-    /// MTool's launch script targets a copy under MTool_Game_Tmp; when that copy
-    /// is gone the injector exits with ERROR_FILE_NOT_FOUND ("CPW exit with
-    /// errorcode 2") and the game never starts. Returns false for that case so
-    /// the caller can repair instead of running a dead script.
+    /// Returns false when the launch script still points into the legacy
+    /// MTool_Game_Tmp copy root (a copy-era script whose target no longer
+    /// exists after the copies were deleted), so the caller rewrites it
+    /// in-place. When the target is gone the injector exits with
+    /// ERROR_FILE_NOT_FOUND ("CPW exit with errorcode 2") and the game never
+    /// starts — never run such a script.
     /// </summary>
     public static bool LaunchBatTargetsExistingGameCopy(string batPath)
     {
         try
         {
-            var text = File.ReadAllText(batPath);
-            var m = System.Text.RegularExpressions.Regex.Match(text, @"loaders[\\/]inject\.exe""\s+""([^""]+\.exe)""");
-            if (!m.Success)
+            var (target, _) = ParseLaunchBat(batPath);
+            if (target == null)
             {
                 return true; // not the MTool-generated shape — run it as-is
-            }
-
-            var target = m.Groups[1].Value;
-            if (target.StartsWith("%~dp0", StringComparison.OrdinalIgnoreCase))
-            {
-                target = Path.Combine(Path.GetDirectoryName(batPath) ?? "", target[5..].TrimStart('\\', '/'));
             }
 
             return File.Exists(target);
@@ -786,7 +628,42 @@ public class MToolLaunchScriptGenerator
         }
     }
 
-    private static bool IsPureAscii(string path) => path.All(c => c <= 127);
+    /// <summary>
+    /// Parses an MTool-generated launch script's inject line into the absolute
+    /// exe target (resolving %~dp0 relative to the script) and the hook dll
+    /// file name. Returns (null, null) when the script isn't MTool's shape.
+    /// </summary>
+    private static (string? Target, string? HookDll) ParseLaunchBat(string batPath)
+    {
+        var text = File.ReadAllText(batPath);
+        var m = Regex.Match(text, @"loaders[\\/]inject\.exe""\s+""([^""]+\.exe)""\s+""[^""]*[\\/]([^""\\/]+\.dll)""");
+        if (!m.Success)
+        {
+            return (null, null);
+        }
+
+        var target = m.Groups[1].Value;
+        if (target.StartsWith("%~dp0", StringComparison.OrdinalIgnoreCase))
+        {
+            target = Path.Combine(Path.GetDirectoryName(batPath) ?? "", target[5..].TrimStart('\\', '/'));
+        }
+
+        return (target, m.Groups[2].Value);
+    }
+
+    /// <summary>Maps a hook dll back to the engine kind it belongs to.</summary>
+    private static EngineKind? EngineFromHook(string hookDll)
+    {
+        return hookDll.ToLowerInvariant() switch
+        {
+            "rgsshook.dll" => EngineKind.Rgss,
+            "wolfhook.dll" => EngineKind.Wolf,
+            "mzhook.dll" or "mzhook32.dll" or "mvhook.dll" => EngineKind.Mv,
+            "srpghook.dll" => EngineKind.Srpg,
+            "agtkhook.dll" => EngineKind.Agtk,
+            _ => null
+        };
+    }
 
     private static string Md5HexUtf8(string value)
     {
@@ -816,21 +693,6 @@ public class MToolLaunchScriptGenerator
         catch (Exception)
         {
             return false;
-        }
-    }
-
-    private static void CopyDirectory(string sourceDir, string destDir, CancellationToken ct)
-    {
-        foreach (var dir in SafeEnumerateDirectories(sourceDir))
-        {
-            CopyDirectory(dir, Path.Combine(destDir, Path.GetFileName(dir)), ct);
-        }
-
-        Directory.CreateDirectory(destDir);
-        foreach (var file in SafeEnumerateFiles(sourceDir, "*"))
-        {
-            ct.ThrowIfCancellationRequested();
-            File.Copy(file, Path.Combine(destDir, Path.GetFileName(file)), overwrite: true);
         }
     }
 

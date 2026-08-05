@@ -95,11 +95,11 @@ public class DLsitePlayableItemProvider : IPlayableItemProvider
             return Task.CompletedTask;
         }
 
-        // 1.5. No working script yet (missing or its copy is gone): auto-generate
-        //      one the way MTool would — copy the game to MTool_Game_Tmp for
-        //      non-ASCII paths, deploy the engine hook, write the script. First
-        //      play click after a game is added pays the copy cost; the
-        //      MToolLaunchScriptSync task pre-warms everything at startup.
+        // 1.5. No working script yet (missing or stale): auto-generate one the
+        //      way MTool would — in-place script + hook + config records.
+        //      First play click after a game is added pays the generation
+        //      cost; the MToolLaunchScriptSync task pre-warms everything at
+        //      startup.
         if (File.Exists(Path.Combine(mToolToolDir, "nw.exe")) &&
             File.Exists(Path.Combine(mToolToolDir, "loaders", "inject.exe")) &&
             _launchScriptGenerator.TryEnsureLaunchScript(gameDir, ct))
