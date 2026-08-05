@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using Bakabase.Modules.ThirdParty.Abstractions.Http;
 using Bootstrap.Components.Configuration.Abstractions;
@@ -93,12 +94,6 @@ public class MToolLaunchScriptGenerator
     {
         try
         {
-            var bat = Path.Combine(gameDir, LaunchBatFileName);
-            if (File.Exists(bat) && LaunchBatTargetsExistingGameCopy(bat))
-            {
-                return true; // already working
-            }
-
             var mToolRoot = string.IsNullOrWhiteSpace(_options.Value.MToolPath)
                 ? DefaultMToolPath
                 : _options.Value.MToolPath;
@@ -132,10 +127,20 @@ public class MToolLaunchScriptGenerator
                 return false;
             }
 
+            // Script already working — still make sure the gameLaunchs config
+            // record exists, since MTool's UI only lists games that have one.
+            var bat = Path.Combine(gameDir, LaunchBatFileName);
+            if (File.Exists(bat) && LaunchBatTargetsExistingGameCopy(bat))
+            {
+                WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll, ct);
+                return true;
+            }
+
             // Pure-ASCII folder: MTool runs the game in place, script only.
             if (IsPureAscii(gameDir))
             {
                 WriteLaunchBat(gameDir, mainExe, mToolToolDir, injectExe, nwExe, hookDll, inPlace: true);
+                WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll, ct);
                 return true;
             }
 
@@ -152,6 +157,7 @@ public class MToolLaunchScriptGenerator
             EnsureCopyDir(copyDir, gameDir, engine, mToolToolDir, relExeDir, ct);
 
             WriteLaunchBat(gameDir, copyTarget, mToolToolDir, injectExe, nwExe, hookDll, inPlace: false);
+            WriteGameLaunchConfigFor(mToolToolDir, gameDir, mainExe, engine, hookDll, ct);
             return true;
         }
         catch (OperationCanceledException)
@@ -360,6 +366,92 @@ public class MToolLaunchScriptGenerator
             "@echo \"如果你想要打包发布游戏, 并且希望用户不需要修改该文件, 请在共启动游戏时勾选 '复制工具到游戏' 并根据提示操作.\""
         };
         File.WriteAllText(bat, string.Join("\r\n", lines) + "\r\n", new UTF8Encoding(false));
+    }
+
+    /// <summary>
+    /// Resolves the exe MTool actually launches (in-place path for ASCII games,
+    /// MTool_Game_Tmp copy for the rest) and writes the gameLaunchs record for
+    /// it — same target the launch script uses, so both layers agree.
+    /// </summary>
+    private static void WriteGameLaunchConfigFor(string mToolToolDir, string gameDir, string mainExe,
+        EngineKind engine, string hookDll, CancellationToken ct)
+    {
+        if (IsPureAscii(gameDir))
+        {
+            WriteGameLaunchConfig(mToolToolDir, gameExe: mainExe, originalExe: mainExe, engine, hookDll);
+            return;
+        }
+
+        var hash = Md5HexUtf8(mainExe);
+        var copyDir = Path.Combine(CopyRoot, hash);
+        var relExeDir = Path.GetDirectoryName(Path.GetRelativePath(gameDir, mainExe)) ?? "";
+        var copyTarget = engine == EngineKind.Wolf
+            ? Path.Combine(copyDir, relExeDir, "MTool_Game.exe")
+            : Path.Combine(copyDir, relExeDir, Path.GetFileName(mainExe));
+        WriteGameLaunchConfig(mToolToolDir, gameExe: copyTarget, originalExe: mainExe, engine, hookDll);
+    }
+
+    /// <summary>
+    /// Writes MTool's gameLaunchs configuration record so the MTool UI lists the
+    /// game and its data stays editable. Reverse-engineered from MTool's own
+    /// launch flow (www/data.json → js/logic/loaders.js → GameLoader.go()):
+    ///   - record file name = MD5(UTF-8(finalExe path, lowercased)) under
+    ///     Tool\gameLaunchs\ — deliberately lowercase, unlike the copy-dir hash
+    ///     (both algorithms verified against the 43 pre-existing records)
+    ///   - JSON mirrors JSON.stringify(P, null, 4): top-level gameExe is the
+    ///     exe MTool actually launches (in-place path, or the MTool_Game_Tmp
+    ///     copy for non-ASCII games), constArgs.gameExe keeps the original,
+    ///     dllPath is the engine hook — Wolf games additionally flag
+    ///     needEnglishPath/needEnglishExe and carry the wolf exclusion regex.
+    /// </summary>
+    private static void WriteGameLaunchConfig(string mToolToolDir, string gameExe, string originalExe,
+        EngineKind engine, string hookDll)
+    {
+        try
+        {
+            var configDir = Path.Combine(mToolToolDir, "gameLaunchs");
+            Directory.CreateDirectory(configDir);
+            var recordName = Md5HexUtf8(gameExe.ToLowerInvariant());
+            var dllPath = Path.Combine(mToolToolDir, "loaders", hookDll);
+            var isWolf = engine == EngineKind.Wolf;
+
+            // Key order follows the samples written by MTool itself.
+            var config = new Dictionary<string, object?>
+            {
+                ["gameExe"] = gameExe,
+                ["injectAtOEP"] = true,
+                ["makeLaunchBat"] = true,
+                ["lazyInject"] = true,
+                ["injectOnTheFly"] = false,
+                ["packageRelease"] = false,
+                ["selfNWStart"] = false,
+                ["largeAddressAware"] = false,
+                ["argAppend"] = "",
+                ["constArgs"] = new Dictionary<string, object?>
+                {
+                    ["gameExe"] = originalExe,
+                    ["dllPath"] = dllPath,
+                    ["is64Bit"] = Is64BitExe(originalExe),
+                    ["needEnglishPath"] = isWolf || !IsPureAscii(originalExe),
+                    ["needEnglishExe"] = isWolf,
+                    ["engPathRegxp"] = isWolf ? @"/Data|Save|_NetDownloadData|Game\.ini|Data\.wolf/" : null
+                },
+                ["dllPath"] = dllPath
+            };
+
+            var json = JsonSerializer.Serialize(config, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                IndentSize = 4
+            });
+            File.WriteAllText(Path.Combine(configDir, recordName), json, new UTF8Encoding(false));
+        }
+        catch (Exception e)
+        {
+            // The config record is an enhancement on top of the launch script —
+            // a failure here must not break script generation or playback.
+            Console.Error.WriteLine($"Failed to write MTool gameLaunchs config for {gameExe}: {e.Message}");
+        }
     }
 
     private static string? ResolveHookDll(EngineKind engine, string mainExe)
